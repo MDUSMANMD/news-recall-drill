@@ -24,7 +24,7 @@ export type Session = {
     demo?: boolean;
 };
 
-export type Settings = { gameplayId: string; share: boolean; batchCode: string; seeded: boolean };
+export type Settings = { gameplayId: string; share: boolean; batchCode: string; seeded: boolean; inputMode?: 'drag' | 'type' };
 
 export type FacultyState = { edition: string; status: Record<string, 'approved' | 'rejected'>; hash: string; publishedAt: string | null };
 
@@ -40,7 +40,7 @@ export function newGameplayId(): string {
 }
 
 export function defaultSettings(): Settings {
-    return { gameplayId: newGameplayId(), share: false, batchCode: 'SANKALP-A', seeded: false };
+    return { gameplayId: newGameplayId(), share: false, batchCode: 'SANKALP-A', seeded: false, inputMode: 'drag' };
 }
 
 export function defaultFaculty(): FacultyState {
