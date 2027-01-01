@@ -18,7 +18,7 @@ export type Clue = {
     fact: string;
     question: string;
     accept: string[];
-    source: { outlet: string; headline: string; date: string };
+    source: { outlet: string; headline: string; date: string; url?: string };
 };
 
 export type Institute = {
@@ -38,14 +38,15 @@ export const institute: Institute = {
 };
 
 export const edition = {
-    id: 'e-2027-01-01',
-    label: 'Edition 1',
-    date: '1 January 2027',
+    id: 'edition-',
+    label: 'Edition',
+    date: '',
     seconds: 240,
     demo: true,
+    approvalHash: '',
 };
 
-export const clues: Clue[] = [
+const FIXTURE: Clue[] = [
     {
         id: 'c1', number: 1, dir: 'across', row: 0, col: 2, answer: 'BUDGET',
         clue: 'The annual statement of receipts and spending, read in Parliament on 1 February',
@@ -120,8 +121,11 @@ export const clues: Clue[] = [
     },
 ];
 
-export const gridRows = 10;
-export const gridCols = 10;
+export const clues: Clue[] = FIXTURE.slice();
+
+export let gridRows = 10;
+export let gridCols = 10;
+export let editionState: 'today' | 'fallback' | 'awaiting' | 'none' = 'none';
 
 // Sample batch: anonymous counts only, as the institute's dashboard would hold
 // them. Nothing here identifies a student - there is one row per clue.
@@ -166,3 +170,25 @@ export const sampleHistory = [
     { daysAgo: 2, solved: 6, seconds: 188, misses: ['c2', 'c5'] },
     { daysAgo: 1, solved: 5, seconds: 214, misses: ['c6', 'c8', 'c2'] },
 ];
+
+// Swap the built-in fixture for a generated edition. Called once before the app
+// renders, so every screen reads the same arrays it always did.
+export function applyEdition(next: {
+    date: string;
+    label?: string;
+    size: number;
+    clues: Clue[];
+    state: 'today' | 'fallback' | 'awaiting' | 'none';
+    approvalHash?: string;
+}) {
+    clues.length = 0;
+    next.clues.forEach((clue) => clues.push(clue));
+    gridRows = next.size;
+    gridCols = next.size;
+    editionState = next.state;
+    edition.id = 'edition-' + next.date;
+    edition.date = next.date;
+    edition.label = next.label || 'Edition';
+    edition.demo = false;
+    edition.approvalHash = next.approvalHash || '';
+}
