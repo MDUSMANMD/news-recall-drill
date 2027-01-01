@@ -56,10 +56,32 @@ function emptyAcc(): Acc {
     return { seconds: 0, letters: 0, wrong: 0, hints: 0, sources: 0 };
 }
 
-// One tile per letter of the clue's answer, shuffled the same way every time
-// that clue is opened so a student who comes back sees the same bank.
-function tilesFor(clue: Clue): Tile[] {
+// Letters that plausibly belong to each topic, used as decoys when the edition
+// has no other clue on that topic to draw from.
+const TOPIC_LETTERS: Record<string, string> = {
+    sports: 'RSTLNVK',
+    entertainment: 'AEIOURLM',
+    current_affairs: 'AEINRSTP',
+    economy: 'EINRSAT',
+    science: 'AEILTNOR',
+    politics: 'AEINROSL',
+    world: 'AEIORUNL',
+};
+
+// The bank: one tile per letter of the answer, plus two or three decoys drawn
+// from the same topic, so the bank is a choice and not an anagram. Shuffled the
+// same way every time that clue is opened.
+function tilesFor(clue: Clue, topicLetters: string): Tile[] {
     const tiles = clue.answer.split('').map((ch, i) => ({ id: clue.id + ':' + i, ch }));
+    const decoyCount = clue.answer.length >= 6 ? 3 : 2;
+    const pool = (topicLetters || TOPIC_LETTERS[clue.topic] || 'EARNST').split('');
+    const start = clue.answer.length % Math.max(1, pool.length);
+    const decoys: string[] = [];
+    for (let step = 0; step < pool.length && decoys.length < decoyCount; step += 1) {
+        const ch = pool[(start + step) % pool.length];
+        if (decoys.indexOf(ch) === -1) decoys.push(ch);
+    }
+    decoys.forEach((ch, i) => tiles.push({ id: clue.id + ':x' + i, ch }));
     let seed = 0;
     for (let i = 0; i < clue.id.length; i += 1) seed = (seed * 31 + clue.id.charCodeAt(i)) % 100000;
     for (let i = tiles.length - 1; i > 0; i -= 1) {
@@ -108,13 +130,19 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
     const cellNumbers = React.useMemo(buildCellNumbers, [clues.length, clues[0] ? clues[0].id : '']);
 
     const active = clues.filter((c) => c.id === activeId)[0] || clues[0];
-    const activeTiles = React.useMemo(() => tilesFor(active), [active.id]);
+    const topicLettersFor = (topic: string) => {
+        const others = clues.filter((c) => c.topic === topic && c.id !== active.id).map((c) => c.answer);
+        const joined = others.join('');
+        return joined.length >= 6 ? joined : '';
+    };
+    const activeTiles = React.useMemo(() => tilesFor(active, topicLettersFor(active.topic)), [active.id]);
     const solvedCount = Object.keys(solved).filter((k) => solved[k]).length;
 
     // The letters on the board, read off the tiles rather than typed in.
     const letterOf: Record<string, string> = {};
     const tileById: Record<string, Tile> = {};
-    clues.forEach((c) => tilesFor(c).forEach((t) => { tileById[t.id] = t; }));
+    clues.forEach((c) => tilesFor(c, '').forEach((t) => { tileById[t.id] = t; }));
+    activeTiles.forEach((t) => { tileById[t.id] = t; });
     Object.keys(placed).forEach((k) => {
         const tile = tileById[placed[k]];
         if (tile) letterOf[k] = tile.ch;
@@ -528,7 +556,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
             {!typing ? <div className="dg-bank">
                 <div className="dg-banktop">
                     <span className="dg-banklabel">
-                        {active.number} {active.dir} &middot; {bankLeft.length} of {activeTiles.length} tiles left
+                        {active.number} {active.dir} &middot; {active.answer.length} letters + {activeTiles.length - active.answer.length} extra &middot; {bankLeft.length} tiles left
                     </span>
                     <span className="dg-bankhint">Drag a tile, or tap a tile then a square.</span>
                 </div>
