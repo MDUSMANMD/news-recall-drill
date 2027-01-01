@@ -211,7 +211,7 @@ export function App() {
                         </div>
                     ) : (
                         <div className="dg-card">
-                            <div className="dg-eyebrow">{edition.label} &middot; {edition.date}</div>
+                            <div className="dg-eyebrow">{edition.label}{edition.demo ? ' · sample edition' : ''}</div>
                             <h1 className="dg-h1">Eight clues. Four minutes.</h1>
                             <p className="dg-lede">
                                 Today&rsquo;s news, cut down to eight answers. Every clue carries the headline it came from,
@@ -226,8 +226,9 @@ export function App() {
                             ) : null}
                             <button type="button" className="dg-btn is-solid dg-start" onClick={() => setPlaying(true)}>Start today&rsquo;s edition</button>
                             <p className="dg-fine">
-                                Demo edition: the clues and source lines are samples written for this walkthrough.
-                                Nothing you type leaves this device.
+                                {edition.demo
+                                    ? 'Sample edition: these clues are written for the walkthrough.'
+                                    : 'Clues are generated from that day\u2019s published stories and approved before they reach a batch. Nothing you type leaves this device.'}
                             </p>
                         </div>
                     )
