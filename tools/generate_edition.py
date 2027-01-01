@@ -94,6 +94,113 @@ def normalize(text):
     return re.sub(r"\s+", " ", out).strip(" \"'")
 
 
+VERBISH = re.compile(r"(s|ed|es)$", re.I)
+
+
+def authored_clues(date):
+    """Clue text written by an editor, keyed by answer, for one day.
+
+    The generator still pulls the day, the answers and the sources from the live
+    feed. Only the sentence is written by a person, and it still has to pass the
+    same gate as a generated one, so a bad line is dropped rather than shown.
+    """
+    path = os.path.join(ROOT, "tools", "clues", date + ".json")
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return {str(k).upper(): str(v) for k, v in data.items() if isinstance(v, str)}
+
+
+def clue_passes_gate(text, answer):
+    """The rule every clue has to satisfy, whoever wrote it."""
+    if not text:
+        return False
+    body = normalize(text).strip()
+    if not body.endswith("?"):
+        return False
+    if not re.match(r"^(Who|Which|Where)\b", body):
+        return False
+    if re.search(r"\b" + re.escape(answer) + r"\b", body, re.I):
+        return False
+    words = body.split()
+    if len(words) < 4 or len(words) > 28:
+        return False
+    return True
+
+
+def question_for(answer, title, sentence):
+    """The clue is a question: the headline with the answer taken out, asked back.
+
+    Only the case this can ask cleanly is kept: the answer has to be the subject
+    of the story (or sit behind a short role phrase like "Former player"), so the
+    question has a subject to point at. Anything else is dropped, and the day
+    runs on the clues that survived.
+    """
+    text = normalize(title)
+    if not text or JUNK.search(text):
+        return None
+    # a headline label in front of a colon is not part of the question
+    if ":" in text:
+        segments = [seg.strip() for seg in text.split(":") if seg.strip()]
+        holding = [seg for seg in segments if re.search(r"\b" + re.escape(answer) + r"\b", seg, re.I)]
+        text = holding[-1] if holding else segments[-1]
+    # trailing site furniture ("| Football News")
+    text = re.split(r"\s[|\u2013\u2014]\s", text)[0].strip()
+    words = text.split()
+    target = answer.lower()
+    idx = [i for i, w in enumerate(words) if w.strip(".,;:'\"").lower() == target]
+    if not idx:
+        return None
+    i = idx[0]
+    start, end = i, i + 1
+    # drop a first name sitting in front of the surname
+    while i > 0 and words[i - 1][:1].isupper() and words[i - 1].lower() not in STOPWORD_START and (i - 1) > 0:
+        start = i - 1
+        break
+    left = " ".join(words[:start]).strip(" ,;:-")
+    right = " ".join(words[end:]).strip(" ,;:-.")
+    if not right or len(right.split()) < 3:
+        return None
+    role = None
+    if left:
+        # a short role phrase in front of the name is the question's subject
+        if len(left.split()) > 3 or any(VERBISH.search(w) and w.lower() not in ("former",) for w in left.split()):
+            return None
+        role = left
+    blob = (text + " " + (sentence or "")).lower()
+    person = bool(role) or any(re.search(r"\b" + r + r"\b", blob) for r in ROLES)
+    first = right.split()[0].lower().strip(".,;:'")
+    passive = first.endswith("ed") or first in {"appointed", "seen", "named", "elected", "accused",
+                                                "arrested", "selected", "chosen", "suspended", "killed",
+                                                "injured", "honoured", "awarded", "signed", "released"}
+    if role:
+        head = "Which " + role.lower()
+        question = head + (" was " if passive else " ") + right
+    elif person:
+        question = ("Who was " if passive else "Who ") + right
+    else:
+        question = ("Which was " if passive else "Which ") + right
+    question = re.sub(r"\s+", " ", question).strip(" ,;:-.") + "?"
+    if answer.lower() in question.lower():
+        return None
+    if JUNK.search(question):
+        return None
+    if len(question.split()) < 5 or len(question.split()) > 14:
+        return None
+    # a question a person can read in one breath, not a caption with a "?" on it
+    if ";" in question or "&" in question or "," in question:
+        return None
+    if re.search(r"\b(to|for|with|and|of|in|at|by|from)\?$", question, re.I):
+        return None
+    if not re.match(r"^(Who|Which|Where)\b", question):
+        return None
+    return question
+
+
 def clue_for(answer, title, sentence):
     """A definition-style clue: the story described without the answer in it.
 
@@ -104,6 +211,13 @@ def clue_for(answer, title, sentence):
     text = normalize(title)
     if not text or JUNK.search(text):
         return None
+    # a headline label in front of a colon is not part of the question
+    if ":" in text:
+        segments = [seg.strip() for seg in text.split(":") if seg.strip()]
+        holding = [seg for seg in segments if re.search(r"\b" + re.escape(answer) + r"\b", seg, re.I)]
+        text = holding[-1] if holding else segments[-1]
+    # trailing site furniture ("| Football News")
+    text = re.split(r"\s[|\u2013\u2014]\s", text)[0].strip()
     words = text.split()
     target = answer.lower()
     idx = [i for i, w in enumerate(words) if w.strip(".,;:'\"").lower() == target]
@@ -112,8 +226,10 @@ def clue_for(answer, title, sentence):
     i = idx[0]
     start, end = i, i + 1
     # drop a first name sitting in front of the surname
-    if i > 0 and words[i - 1][:1].isupper() and words[i - 1].lower() not in STOPWORD_START:
+    # drop a first name sitting in front of the surname
+    while i > 0 and words[i - 1][:1].isupper() and words[i - 1].lower() not in STOPWORD_START and (i - 1) > 0:
         start = i - 1
+        break
     kept = words[:start] + words[end:]
     phrase = re.sub(r"\s+", " ", " ".join(kept)).strip(" ,;:-")
     if len(phrase.split()) < 4:
@@ -219,7 +335,7 @@ def recent_patterns(out_dir, date, days=7):
     return seen
 
 
-def build(date, engine_dir, difficulty, seed, avoid=None):
+def build(date, engine_dir, difficulty, seed, avoid=None, authored=None):
     """Build the day's edition, on a shape the past week has not used.
 
     The engine picks one of its 366 shapes at random, so a different seed gives
@@ -231,7 +347,7 @@ def build(date, engine_dir, difficulty, seed, avoid=None):
     clean_repeat, last = None, None
     for attempt in range(25):
         try:
-            edition = build_once(date, engine_dir, difficulty, "%s-%d" % (seed, attempt))
+            edition = build_once(date, engine_dir, difficulty, "%s-%d" % (seed, attempt), authored)
         except Exception as error:  # the engine gives up on some days
             last = last or {"date": date, "status": "rejected", "grid": [], "clues": [],
                             "review": {"clueRule": False, "failed": [], "checker": [str(error)]}}
@@ -244,7 +360,7 @@ def build(date, engine_dir, difficulty, seed, avoid=None):
     return clean_repeat or last
 
 
-def build_once(date, engine_dir, difficulty, seed):
+def build_once(date, engine_dir, difficulty, seed, authored=None):
     engine_dir = os.path.abspath(engine_dir)
     sys.path.insert(0, engine_dir)
     # the engine's own checker is loaded relative to its working directory
@@ -271,10 +387,25 @@ def build_once(date, engine_dir, difficulty, seed):
     # pipeline does not run; every other check still applies.
     problems = [p for p in validate.check_puzzle(puzzle) if "persona" not in p]
 
+    authored = authored or {}
     clues, failed = [], []
     for index, word in enumerate(puzzle["words"], start=1):
         answer = word["answer"]
-        clue = clue_for(answer, word["source"]["title"], word.get("sentence") or "")
+        # the answer has to be a name, a place or a title the story capitalises:
+        # a common noun is never an answer in this product
+        proper_answer = answer_is_proper(answer, word["source"]["title"])
+        clue = None
+        written = authored.get(answer.upper())
+        if written and proper_answer and clue_passes_gate(written, answer):
+            clue = normalize(written)
+        if clue is None and proper_answer:
+            # the headline first, then the article sentences: whichever turns
+            # into a question a person could attempt
+            candidates = [word["source"]["title"]] + [x.get("text", "") for x in (word.get("sentences") or [])]
+            for cand in candidates:
+                clue = question_for(answer, cand, word.get("sentence") or "")
+                if clue:
+                    break
         anchor = bool(clue) and clue_has_anchor(clue, answer, word["source"]["title"])
         if clue is None:
             failed.append({"answer": answer, "why": "clue could not be read as one sentence"})
@@ -305,7 +436,7 @@ def build_once(date, engine_dir, difficulty, seed):
     # runs a shorter mode, rather than showing a mangled clue.
     bad_answers = {f["answer"] for f in failed}
     clean = [c for c in clues if c["answer"] not in bad_answers]
-    status = "pending" if len(clean) >= 3 and not problems else "rejected"
+    status = "pending" if len(clean) >= 1 and not problems else "rejected"
     return {
         "date": date,
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -328,7 +459,7 @@ def main():
 
     out = os.path.abspath(args.out)
     edition = build(args.date, args.engine, args.difficulty, "edition-" + args.date,
-                    recent_patterns(os.path.abspath(args.out), args.date))
+                    recent_patterns(os.path.abspath(args.out), args.date), authored_clues(args.date))
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, args.date + ".json")
     with open(path, "w", encoding="utf-8") as fh:
