@@ -1,5 +1,5 @@
 import React from 'react';
-import { clues, edition, institute, sampleBatch, sampleHistory } from './content';
+import { clues, edition, editionState, institute, sampleBatch, sampleHistory } from './content';
 import { Puzzle } from './Puzzle';
 import {
     addDays, adviceLines, aggregatePayload, checkAnswer, CheckResult, clueById, contentHash, dayLabel, daysBetween, defaultFaculty, defaultSettings,
@@ -142,7 +142,7 @@ export function App() {
                     </span>
                 </div>
                 <div className="dg-headright">
-                    <Chip tone="demo">Demo edition</Chip>
+                    {editionState === 'today' ? <Chip tone="good">Approved edition</Chip> : editionState === 'none' ? <Chip tone="warn">No edition yet</Chip> : <Chip tone="warn">{editionState === 'awaiting' ? 'Today awaiting approval' : 'Latest approved edition'}</Chip>}
                     <button type="button" className="dg-btn is-ghost dg-staffbtn" onClick={() => setStaffOpen(!staffOpen)} aria-expanded={staffOpen}>
                         Staff
                     </button>
@@ -180,6 +180,17 @@ export function App() {
                 ))}
             </nav>
 
+            {editionState !== 'today' ? (
+                <div className="dg-banner">
+                    {editionState === 'awaiting'
+                        ? 'Today\u2019s edition is awaiting faculty approval, so it is not shown here. '
+                        : editionState === 'fallback'
+                            ? 'Today\u2019s edition has not been generated yet. '
+                            : 'No approved edition is in the repo yet. '}
+                    {edition.date ? 'You are seeing the approved edition of ' + edition.date + '.' : 'The screens below run on a sample edition.'}
+                </div>
+            ) : null}
+
             <main className={'dg-main' + (view === 'owner' || view === 'faculty' ? ' is-wide' : '')}>
                 {view === 'today' ? (
                     playing ? (
@@ -206,14 +217,13 @@ export function App() {
                                 Today&rsquo;s news, cut down to eight answers. Every clue carries the headline it came from,
                                 so a wrong answer teaches you the story.
                             </p>
-                            <ul className="dg-plain">
-                                <li>Four minutes on the clock, one screen.</li>
-                                <li>A source line after every answer you get right.</li>
-                                <li>Anything you miss comes back as a question seven days later.</li>
-                            </ul>
-                            <div className="dg-topics">
-                                {Array.from(new Set(clues.map((c) => c.topic))).map((topic) => <Chip key={topic}>{topic}</Chip>)}
-                            </div>
+                            {clues.length ? (
+                                <div className="dg-leadstory">
+                                    <span className="dg-badge">Today&rsquo;s lead</span>
+                                    <p className="dg-sourcehead">{clues[0].source.headline}</p>
+                                    <p className="dg-fine">Every clue below comes out of a story published that day. Nothing here is answerable from school general knowledge; the headline is the only way in.</p>
+                                </div>
+                            ) : null}
                             <button type="button" className="dg-btn is-solid dg-start" onClick={() => setPlaying(true)}>Start today&rsquo;s edition</button>
                             <p className="dg-fine">
                                 Demo edition: the clues and source lines are samples written for this walkthrough.
@@ -493,7 +503,6 @@ function ResultScreen(props: { session: Session; share: boolean; onShare: (v: bo
                     {best ? <div className="dg-stat"><span className="dg-statlabel">Strongest</span><span className="dg-statvalue">{best.topic}</span><span className="dg-muted">{pct(best.rate)}</span></div> : null}
                     {worst ? <div className="dg-stat"><span className="dg-statlabel">Weakest</span><span className="dg-statvalue">{worst.topic}</span><span className="dg-muted">{pct(worst.rate)}</span></div> : null}
                     <div className="dg-stat"><span className="dg-statlabel">Hints used</span><span className="dg-statvalue">{session.results.reduce((n, r) => n + r.hints, 0)}</span></div>
-                    <div className="dg-stat"><span className="dg-statlabel">Events logged</span><span className="dg-statvalue">{session.events.length}</span><span className="dg-muted">on this device</span></div>
                 </div>
                 <div className="dg-actions">
                     <button type="button" className="dg-btn is-solid" onClick={props.onRecord}>See my record</button>
