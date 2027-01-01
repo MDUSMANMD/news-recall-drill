@@ -1,0 +1,45 @@
+name: daily edition
+
+on:
+  schedule:
+    - cron: '30 0 * * *'   # 06:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch the engine (read only)
+        run: git clone --depth 1 https://github.com/MDUSMANMD/news-crossword-agents.git _engine
+
+      - name: Generate today's edition
+        run: python tools/generate_edition.py --date "$(date -u +%F)" --engine _engine
+
+      - name: Rebuild the site
+        run: |
+          npm ci
+          npm run build
+          rm -rf docs && cp -r dist docs
+
+      - name: Commit the edition and the site
+        run: |
+          git config user.name "daily-grid bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/editions docs
+          if git diff --quiet --cached; then
+            echo "no change today"
+          else
+            git commit -m "edition $(date -u +%F)"
+            git push
+          fi
