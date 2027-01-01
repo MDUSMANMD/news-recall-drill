@@ -6,7 +6,7 @@ import {
     FacultyState, mmss, pct, retention, revisionQueue, Session, Settings, shuffleFor, streak, todayISO, topicStats,
 } from './logic';
 import { useStored } from './kit';
-import { defaultProgress, levelOf, modeFor, Progress, shareCard, unlockFor } from './game';
+import { defaultProgress, levelOf, modeFor, Progress, shareCard } from './game';
 
 type View = 'today' | 'revision' | 'record' | 'settings' | 'faculty' | 'owner' | 'privacy' | 'about';
 
