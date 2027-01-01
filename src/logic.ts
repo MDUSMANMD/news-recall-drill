@@ -238,3 +238,15 @@ export function sessionCsv(): string {
     const header = ['clue_number', 'direction', 'topic', 'answer', 'participants', 'solved', 'solve_rate', 'avg_seconds', 'hints', 'top_wrong_letter'];
     return header.join(',');
 }
+
+const TOPIC_LABEL = /^\s*(sport|sports|entertainment|current[ _]affairs|economy|business|science|technology|health|education|politics|world|national|international)\s*:\s*/i;
+
+/** A clue as it should read on screen: one sentence, no doubled label, no stray quotes. */
+export function cleanClueText(raw: string): string {
+    let text = String(raw || '');
+    text = text.replace(TOPIC_LABEL, '');
+    text = text.replace(/\s+/g, ' ').trim();
+    text = text.replace(/^[\s'\"\u2018\u201c]+/, '').replace(/[\s'\"\u2019\u201d]+$/, '');
+    text = text.replace(/\s+([,.!?;:])/g, '$1');
+    return text.trim();
+}
