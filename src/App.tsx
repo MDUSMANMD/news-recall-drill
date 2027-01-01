@@ -2,7 +2,7 @@ import React from 'react';
 import { Clue, clues, edition, editionState, institute, sampleBatch, sampleHistory } from './content';
 import { Puzzle } from './Puzzle';
 import {
-    addDays, adviceLines, aggregatePayload, checkAnswer, CheckResult, clueById, contentHash, dayLabel, daysBetween, defaultFaculty, defaultSettings,
+    addDays, adviceLines, aggregatePayload, checkAnswer, CheckResult, cleanClueText, clueById, contentHash, dayLabel, daysBetween, defaultFaculty, defaultSettings,
     FacultyState, mmss, pct, retention, revisionQueue, Session, Settings, shuffleFor, streak, todayISO, topicStats,
 } from './logic';
 import { useStored } from './kit';
@@ -11,7 +11,7 @@ type View = 'today' | 'revision' | 'record' | 'settings' | 'faculty' | 'owner' |
 
 const TABS: { id: View; label: string }[] = [
     { id: 'today', label: 'Today' },
-    { id: 'revision', label: 'Revision' },
+    { id: 'revision', label: 'Revision, 7 days later' },
     { id: 'record', label: 'My record' },
     { id: 'settings', label: 'Settings' },
 ];
@@ -24,17 +24,10 @@ const STAFF: { id: View; label: string }[] = [
 
 const VIEWS: View[] = ['today', 'revision', 'record', 'settings', 'faculty', 'owner', 'privacy', 'about'];
 
-// Deep links, and the handle the local renderer uses to draw each screen:
-// /faculty, /owner, /record, or ?view=faculty.
+// A fresh load always starts on the student's screen. Staff screens are reached
+// only by choosing them in the header, and that choice is never stored, so a
+// reload or a shared link can never drop a student into an institute screen.
 function initialView(): View {
-    try {
-        const query = new URLSearchParams(window.location.search).get('view');
-        if (query && VIEWS.indexOf(query as View) >= 0) return query as View;
-        const last = window.location.pathname.replace(/\/+$/, '').split('/').pop() || '';
-        if (VIEWS.indexOf(last as View) >= 0) return last as View;
-    } catch (e) {
-        /* no window: fall through */
-    }
     return 'today';
 }
 
@@ -79,11 +72,13 @@ function buildSampleSessions(): Session[] {
 export function App() {
     const [settings, setSettings, savedSettings] = useStored<Settings>('dg.settings.v1', defaultSettings());
     const [history, setHistory, savedHistory] = useStored<Session[]>('dg.history.v1', []);
+    // The site opens on the grid. No intro to click through, no tab to find.
+    const [playing, setPlaying] = React.useState<boolean>(editionState === 'today' && !history.some((s) => s.date === todayISO()));
     const [faculty, setFaculty, savedFaculty] = useStored<FacultyState>('dg.faculty.v1', defaultFaculty());
     const [checks, setChecks] = useStored<Record<string, CheckResult>>('dg.checks.v1', {});
 
     const [view, setView] = React.useState<View>(initialView);
-    const [playing, setPlaying] = React.useState(false);
+
     const [last, setLast] = React.useState<Session | null>(null);
     const [answers, setAnswers] = React.useState<Record<string, string>>({});
     const [checked, setChecked] = React.useState<Record<string, { right: boolean }>>({});
@@ -143,8 +138,14 @@ export function App() {
                 </div>
                 <div className="dg-headright">
                     {editionState === 'today' ? <Chip tone="good">Approved edition</Chip> : editionState === 'none' ? <Chip tone="warn">No edition yet</Chip> : <Chip tone="warn">{editionState === 'awaiting' ? 'Today awaiting approval' : 'Latest approved edition'}</Chip>}
-                    <button type="button" className="dg-btn is-ghost dg-staffbtn" onClick={() => setStaffOpen(!staffOpen)} aria-expanded={staffOpen}>
-                        Staff
+                    <button
+                        type="button"
+                        className="dg-btn is-ghost dg-staffbtn"
+                        onClick={() => setStaffOpen(!staffOpen)}
+                        aria-expanded={staffOpen}
+                        title="For the institute, not for students"
+                    >
+                        Institute screens
                     </button>
                 </div>
                 {staffOpen ? (
@@ -194,7 +195,13 @@ export function App() {
             <main className={'dg-main' + (view === 'owner' || view === 'faculty' ? ' is-wide' : '')}>
                 {view === 'today' ? (
                     playing ? (
-                        <Puzzle seconds={edition.seconds} inputMode={settings.inputMode === 'type' ? 'type' : 'drag'} onFinish={finishSession} />
+                        <div className="dg-playing">
+                            <p className="dg-playline">
+                                Edition of {edition.date ? new Date(edition.date + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'today'}
+                                {' '}&middot; {clues.length} clues &middot; {Math.round(edition.seconds / 60)}:00 on the clock
+                            </p>
+                            <Puzzle seconds={edition.seconds} inputMode={settings.inputMode === 'type' ? 'type' : 'drag'} onFinish={finishSession} />
+                        </div>
                     ) : last ? (
                         <ResultScreen session={last} history={history} share={share} onShare={(v) => setSettings({ ...settings, share: v })} onRecord={() => setView('record')} onRevision={() => setView('revision')} onReplay={() => { setLast(null); setPlaying(true); }} />
                     ) : todaySession ? (
@@ -360,6 +367,9 @@ export function App() {
 
                 {view === 'faculty' ? (
                     <div className="dg-stack">
+                        <button type="button" className="dg-btn is-solid dg-backtop" onClick={() => setView('today')}>
+                            &larr; Back to today&rsquo;s edition
+                        </button>
                         <div className="dg-card">
                             <div className="dg-eyebrow">{edition.label} &middot; {edition.date} &middot; {institute.batchName}</div>
                             <h1 className="dg-h1">Faculty approval</h1>
@@ -440,7 +450,12 @@ export function App() {
                 ) : null}
 
                 {view === 'owner' ? (
-                    <OwnerScreen share={share} session={last || todaySession} batchCode={settings.batchCode} history={history} />
+                    <div className="dg-stack">
+                        <button type="button" className="dg-btn is-solid dg-backtop" onClick={() => setView('today')}>
+                            &larr; Back to today&rsquo;s edition
+                        </button>
+                        <OwnerScreen share={share} session={last || todaySession} batchCode={settings.batchCode} history={history} />
+                    </div>
                 ) : null}
 
                 {view === 'privacy' ? (
@@ -627,7 +642,7 @@ function RevisionScreen(props: {
         return (
             <div className="dg-stack">
                 <div className="dg-card">
-                    <h1 className="dg-h1">Day-7 check</h1>
+                    <h1 className="dg-h1">Revision, seven days later</h1>
                     <p className="dg-lede">
                         Seven days after an edition, the check asks all eight facts again, unaided and shuffled, before that
                         day&rsquo;s grid. Asking only the facts a student missed would flatter the number, so it asks all eight.
@@ -665,7 +680,7 @@ function RevisionScreen(props: {
                                 <span className={row.recalled ? 'dg-chip is-good' : 'dg-chip is-warn'}>{row.recalled ? 'Recalled' : 'Not recalled'}</span>
                                 <span className="dg-muted">on the day: {row.solvedOnDay ? 'solved' : 'missed'}</span>
                             </div>
-                            <p className="dg-qtext">{row.clue.question}</p>
+                            <p className="dg-qtext">{cleanClueText(row.clue.clue)}</p>
                             <p className="dg-fine">{row.clue.fact}</p>
                         </div>
                     ))}
@@ -678,7 +693,7 @@ function RevisionScreen(props: {
         <div className="dg-stack">
             <div className="dg-card">
                 <div className="dg-eyebrow">Edition of {dayLabel(target.date)} &middot; seven days on</div>
-                <h1 className="dg-h1">Day-7 check</h1>
+                <h1 className="dg-h1">Revision, seven days later</h1>
                 <p className="dg-lede">
                     All eight facts from that edition, shuffled, no grid and no hints. Answer what you can; blanks count as not
                     recalled. This is the number the institute reports, so it is the honest one.
@@ -691,7 +706,7 @@ function RevisionScreen(props: {
                             <span className="dg-muted">{index + 1}</span>
                             <Chip>{clue.topic}</Chip>
                         </div>
-                        <p className="dg-qtext">{clue.question}</p>
+                        <p className="dg-qtext">{cleanClueText(clue.clue)}</p>
                         <input
                             className="dg-input"
                             value={answers[clue.id] || ''}
