@@ -19,10 +19,10 @@ export function modeFor(dateISO: string): ModeConfig {
     return MODES[order[Math.abs(day) % order.length]];
 }
 
-export type Progress = { xp: number; muted: boolean };
+export type Progress = { xp: number; muted: boolean; bestCombo?: number };
 
 export function defaultProgress(): Progress {
-    return { xp: 0, muted: false };
+    return { xp: 0, muted: false, bestCombo: 0 };
 }
 
 export const LEVEL_STEP = 120;
@@ -31,18 +31,8 @@ export function levelOf(xp: number): number {
     return Math.floor(xp / LEVEL_STEP) + 1;
 }
 
-export const UNLOCKS = [
-    'Warm grid theme',
-    'Fast five mode',
-    'One-clue showdown',
-    'Plum grid theme',
-    'Streak flame',
-    'Midnight grid theme',
-];
-
-export function unlockFor(level: number): string {
-    return UNLOCKS[Math.min(UNLOCKS.length - 1, Math.max(0, level - 1))];
-}
+// Levels are levels. There is no unlock list until the themes behind it are
+// real, because a named unlock that unlocks nothing is a promise the app breaks.
 
 export function xpToNext(xp: number): { into: number; need: number; pct: number } {
     const into = xp % LEVEL_STEP;
@@ -95,5 +85,28 @@ export function playSound(kind: 'snap' | 'word' | 'win', muted: boolean) {
         });
     } catch (e) {
         /* a browser without audio is still a playable game */
+    }
+}
+
+// A challenge link carries the sender's time in the URL, so the friend opens the
+// same puzzle and is told what to beat. No server, no account, no tracking.
+export function challengeFromUrl(): number | null {
+    try {
+        const raw = new URLSearchParams(window.location.search).get('beat');
+        if (!raw) return null;
+        const seconds = parseInt(raw, 10);
+        return Number.isFinite(seconds) && seconds > 0 && seconds < 3600 ? seconds : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+export function challengeUrl(seconds: number): string {
+    try {
+        const url = new URL(window.location.href.split('?')[0]);
+        url.searchParams.set('beat', String(seconds));
+        return url.toString();
+    } catch (e) {
+        return '';
     }
 }
