@@ -104,13 +104,21 @@ export function Puzzle(props: {
     modeLabel?: string;
     xp?: number;
     muted?: boolean;
+    bestCombo?: number;
+    revision?: { clue: string; answer: string; from: string } | null;
     onFinish: (session: Session) => void;
 }) {
     const clues = React.useMemo(() => allClues.slice(0, props.count || allClues.length), [props.count]);
     const typing = props.inputMode === 'type';
     const [remaining, setRemaining] = React.useState(props.seconds);
     const [placed, setPlaced] = React.useState<Record<string, string>>({});
-    const [activeId, setActiveId] = React.useState<string>(clues[0].id);
+    const opener = React.useMemo(() => {
+        const flagged = clues.filter((c) => (c as Clue & { easy?: boolean }).easy)[0];
+        if (flagged) return flagged;
+        // no flag from the editor: the shortest answer is the gentlest start
+        return clues.slice().sort((a, b) => a.answer.length - b.answer.length)[0] || clues[0];
+    }, [clues.length]);
+    const [activeId, setActiveId] = React.useState<string>(opener.id);
     const [solved, setSolved] = React.useState<Record<string, boolean>>({});
     const [revealed, setRevealed] = React.useState<Record<string, boolean>>({});
     const [sourceFor, setSourceFor] = React.useState<string | null>(null);
@@ -120,6 +128,10 @@ export function Puzzle(props: {
     const [typed, setTyped] = React.useState<Record<string, string>>({});
     const [popped, setPopped] = React.useState<string>('');
     const [combo, setCombo] = React.useState(0);
+    const [bestCombo, setBestCombo] = React.useState(props.bestCombo || 0);
+    const [freezeUsed, setFreezeUsed] = React.useState(false);
+    const [revisionAnswer, setRevisionAnswer] = React.useState('');
+    const [revisionResult, setRevisionResult] = React.useState<'' | 'right' | 'shown'>('');
     const [gain, setGain] = React.useState<string>('');
     const [xp, setXp] = React.useState<number>(props.xp || 0);
     const [cursor, setCursor] = React.useState(0);
@@ -200,7 +212,11 @@ export function Puzzle(props: {
                 sourcesOpened: a.sources,
             };
         });
+        const firstMiss = clues.filter((c) => !solved[c.id])[0];
         const session: Session = {
+            carry: firstMiss
+                ? { clue: cleanClueText(firstMiss.clue), answer: firstMiss.answer, from: edition.date || 'yesterday' }
+                : undefined,
             date: todayISO(),
             edition: edition.id,
             seconds: Math.min(props.seconds, Math.round((Date.now() - startedAt.current) / 1000)),
@@ -295,7 +311,9 @@ export function Puzzle(props: {
         setPicked(null);
         const nextCombo = combo + 1;
         setCombo(nextCombo);
-        const earned = 10 + nextCombo * 5;
+        setBestCombo((b) => (nextCombo > b ? nextCombo : b));
+        const fast = Date.now() - clueStart.current < 20000;
+        const earned = 10 + nextCombo * 5 + (fast ? 5 : 0);
         setXp((x) => x + earned);
         setGain('+' + earned + ' XP' + (nextCombo > 1 ? '  · combo x' + nextCombo : ''));
         window.setTimeout(() => setGain(''), 1600);
@@ -419,7 +437,6 @@ export function Puzzle(props: {
         setPlaced(next);
         placedRef.current = next;
         acc.current[active.id].hints += 1;
-        setCombo(0);
         log({ t: Date.now(), k: 'hint', c: active.id, cell: key, ch: want });
         setNote('One letter, no charge. Another tap if you want one.');
         const letters: Record<string, string> = {};
@@ -526,10 +543,60 @@ export function Puzzle(props: {
                 )}
                 <div className="dg-clueactions" hidden={Boolean(sourceClue)}>
                     <button type="button" className="dg-btn is-ghost" onClick={takeHint}>Hint</button>
+                    <button
+                        type="button"
+                        className="dg-btn is-ghost"
+                        disabled={freezeUsed}
+                        onClick={() => {
+                            setFreezeUsed(true);
+                            setRemaining((r) => r + 20);
+                            setNote('Twenty seconds back. One of those a round.');
+                        }}
+                    >
+                        {freezeUsed ? 'Freeze used' : 'Freeze 20s'}
+                    </button>
                     <button type="button" className="dg-btn is-ghost" onClick={showAnswer}>Show answer</button>
                     <button type="button" className="dg-btn is-ghost" onClick={skip}>Leave for later</button>
                 </div>
             </div>
+
+            {props.revision ? (
+                <div className="dg-revision">
+                    <span className="dg-banklabel">Back from {props.revision.from}</span>
+                    <p className="dg-revisionq">{props.revision.clue}</p>
+                    {revisionResult === '' ? (
+                        <div className="dg-qrow">
+                            <input
+                                className="dg-input"
+                                value={revisionAnswer}
+                                placeholder="What was it?"
+                                onChange={(e) => setRevisionAnswer(e.target.value)}
+                            />
+                            <button
+                                type="button"
+                                className="dg-btn is-solid"
+                                onClick={() => {
+                                    const given = revisionAnswer.trim().toUpperCase().replace(/[^A-Z]/g, '');
+                                    const want = props.revision!.answer.toUpperCase().replace(/[^A-Z]/g, '');
+                                    const right = given.length > 0 && given === want;
+                                    setRevisionResult(right ? 'right' : 'shown');
+                                    if (right) {
+                                        setXp((x) => x + 15);
+                                        setGain('+15 XP \u00b7 it stuck');
+                                        window.setTimeout(() => setGain(''), 1600);
+                                    }
+                                }}
+                            >
+                                Check
+                            </button>
+                        </div>
+                    ) : (
+                        <p className="dg-fine">
+                            {revisionResult === 'right' ? 'Right. That one stuck.' : 'It was ' + props.revision.answer + '. No harm done.'}
+                        </p>
+                    )}
+                </div>
+            ) : null}
 
             <div className="dg-grid" style={{ gridTemplateColumns: 'repeat(' + gridCols + ', 1fr)' }} role="grid" aria-label="Today's crossword grid">
                 {Array.from({ length: gridRows }).map((_row, r) =>
