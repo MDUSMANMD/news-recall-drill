@@ -22,6 +22,7 @@ export type Session = {
     results: ClueResult[];
     events: LogEvent[];
     demo?: boolean;
+    carry?: { clue: string; answer: string; from: string };
 };
 
 export type Settings = { gameplayId: string; share: boolean; batchCode: string; seeded: boolean; inputMode?: 'drag' | 'type' };
@@ -87,15 +88,21 @@ export function addDays(iso: string, n: number): string {
 }
 
 export function streak(history: Session[]): number {
-    const days = history.map((s) => s.date).sort().reverse();
-    if (!days.length) return 0;
+    // A forgiving streak: two rest days a month are free and automatic, so one
+    // missed evening never wipes out three weeks of playing.
+    const days = new Set(history.map((s) => s.date));
+    if (!days.size) return 0;
     const today = todayISO();
-    let cursor = days[0] === today ? today : addDays(today, -1);
-    if (days[0] !== today && days[0] !== cursor) return 0;
+    let cursor = days.has(today) ? today : addDays(today, -1);
     let count = 0;
-    const set = new Set(days);
-    while (set.has(cursor)) {
-        count += 1;
+    let rests = 0;
+    for (let step = 0; step < 120; step += 1) {
+        if (days.has(cursor)) {
+            count += 1;
+        } else {
+            rests += 1;
+            if (rests > 2) break;
+        }
         cursor = addDays(cursor, -1);
     }
     return count;
@@ -128,7 +135,7 @@ export function adviceLines(history: Session[]): string[] {
     const weakest = topics.filter((t) => t.attempted >= 2)[0];
     if (weakest) {
         lines.push(
-            weakest.topic + ' is your weakest topic: ' + weakest.solved + ' of ' + weakest.attempted + ' clues solved in the last ' + history.length + ' sessions.'
+            weakest.topic + ' is the topic you remember least: ' + weakest.solved + ' of ' + weakest.attempted + ' clues solved in the last ' + history.length + ' sessions.'
         );
     }
     const hints = history.reduce((n, s) => n + s.results.reduce((m, r) => m + r.hints, 0), 0);
