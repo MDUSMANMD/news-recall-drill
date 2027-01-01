@@ -29,10 +29,28 @@ WEAK = set("""
 video videos test tests idea ideas happy likely police report reports rise rises fall falls deal deals
 plan plans move moves win wins won lose loses lost meet meets meet talks talk says said new old big small
 first last next year years day days week weeks month months india indian world global national state
+despite earlier however because during before after against without between through another
 """.split())
 
 PROPER = re.compile(r"\b[A-Z][a-z]{2,}\b")
 DIGIT = re.compile(r"\d")
+
+
+MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august",
+          "september", "october", "november", "december")
+
+
+def answer_is_proper(answer, headline):
+    """True when the headline writes the answer with a capital, i.e. a name."""
+    for match in re.finditer(r"\b" + re.escape(answer) + r"\b", headline, re.IGNORECASE):
+        if match.group(0)[:1].isupper():
+            return True
+    return False
+
+
+def clue_carries_date(clue):
+    body = clue.split(":", 1)[-1].lower()
+    return bool(DIGIT.search(body)) or any(m in body for m in MONTHS)
 
 
 def clue_has_anchor(clue, answer, headline):
@@ -42,6 +60,12 @@ def clue_has_anchor(clue, answer, headline):
     reference, so a clue that says "naresh" still carries the story's name.
     """
     body = clue.split(":", 1)[-1].strip()
+    # A name or a place is news by nature: the story wrote it with a capital,
+    # so it cannot come from school general knowledge.
+    if answer_is_proper(answer, headline):
+        return True
+    # A common word only passes when the clue carries a date, a number or
+    # another name from the story.
     if DIGIT.search(body):
         return True
     words = set(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'\-]+", body))
@@ -111,7 +135,10 @@ def build_once(date, engine_dir, difficulty, seed):
 
     def product_pool(corpus):
         pool = original_pool(corpus)
-        return {w: rec for w, rec in pool.items() if len(w) >= 5 and w.lower() not in WEAK}
+        clean = {w: rec for w, rec in pool.items() if len(w) >= 5 and w.lower() not in WEAK}
+        # Names and places are news by nature, so they fill the grid first.
+        proper = {w: rec for w, rec in clean.items() if rec.get("proper", 0) >= 1}
+        return proper if len(proper) >= 60 else clean
 
     creator_mod.build_pool = product_pool
 
