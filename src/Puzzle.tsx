@@ -1,5 +1,6 @@
 import React from 'react';
-import { clues, Clue, edition, gridRows, gridCols } from './content';
+import { clues as allClues, Clue, edition, gridRows, gridCols } from './content';
+import { playSound, xpToNext } from './game';
 import { cleanClueText, ClueResult, LogEvent, Session, mmss, todayISO } from './logic';
 
 type Acc = { seconds: number; letters: number; wrong: number; hints: number; sources: number };
@@ -17,17 +18,17 @@ function cellsOf(clue: Clue): string[] {
     return out;
 }
 
-function buildClueCells() {
+function buildClueCells(list: Clue[]) {
     const map: Record<string, string[]> = {};
-    clues.forEach((c) => {
+    list.forEach((c) => {
         map[c.id] = cellsOf(c);
     });
     return map;
 }
 
-function buildCellClues(cells: Record<string, string[]>) {
+function buildCellClues(list: Clue[], cells: Record<string, string[]>) {
     const map: Record<string, string[]> = {};
-    clues.forEach((c) => {
+    list.forEach((c) => {
         cells[c.id].forEach((k) => {
             map[k] = map[k] || [];
             if (map[k].indexOf(c.id) === -1) map[k].push(c.id);
@@ -36,10 +37,10 @@ function buildCellClues(cells: Record<string, string[]>) {
     return map;
 }
 
-function buildCellNumbers() {
+function buildCellNumbers(list: Clue[]) {
     const map: Record<string, number> = {};
     const seen: Record<string, boolean> = {};
-    clues
+    list
         .slice()
         .sort((a, b) => (a.row - b.row) || (a.col - b.col))
         .forEach((c) => {
@@ -94,7 +95,18 @@ function tilesFor(clue: Clue, topicLetters: string): Tile[] {
     return tiles;
 }
 
-export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; onFinish: (session: Session) => void }) {
+export function Puzzle(props: {
+    seconds: number;
+    inputMode?: 'drag' | 'type';
+    level?: number;
+    streakDays?: number;
+    count?: number;
+    modeLabel?: string;
+    xp?: number;
+    muted?: boolean;
+    onFinish: (session: Session) => void;
+}) {
+    const clues = React.useMemo(() => allClues.slice(0, props.count || allClues.length), [props.count]);
     const typing = props.inputMode === 'type';
     const [remaining, setRemaining] = React.useState(props.seconds);
     const [placed, setPlaced] = React.useState<Record<string, string>>({});
@@ -106,6 +118,10 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
     const [picked, setPicked] = React.useState<string | null>(null);
     const [drag, setDrag] = React.useState<{ tileId: string; x: number; y: number; over: string | null } | null>(null);
     const [typed, setTyped] = React.useState<Record<string, string>>({});
+    const [popped, setPopped] = React.useState<string>('');
+    const [combo, setCombo] = React.useState(0);
+    const [gain, setGain] = React.useState<string>('');
+    const [xp, setXp] = React.useState<number>(props.xp || 0);
     const [cursor, setCursor] = React.useState(0);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -125,9 +141,9 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
     activeRef.current = activeId;
     placedRef.current = placed;
 
-    const clueCells = React.useMemo(buildClueCells, [clues.length, clues[0] ? clues[0].id : '']);
-    const cellClues = React.useMemo(() => buildCellClues(clueCells), [clueCells]);
-    const cellNumbers = React.useMemo(buildCellNumbers, [clues.length, clues[0] ? clues[0].id : '']);
+    const clueCells = React.useMemo(() => buildClueCells(clues), [clues.length, clues[0] ? clues[0].id : '']);
+    const cellClues = React.useMemo(() => buildCellClues(clues, clueCells), [clues.length, clueCells]);
+    const cellNumbers = React.useMemo(() => buildCellNumbers(clues), [clues.length, clues[0] ? clues[0].id : '']);
 
     const active = clues.filter((c) => c.id === activeId)[0] || clues[0];
     const topicLettersFor = (topic: string) => {
@@ -137,6 +153,13 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
     };
     const activeTiles = React.useMemo(() => tilesFor(active, topicLettersFor(active.topic)), [active.id]);
     const solvedCount = Object.keys(solved).filter((k) => solved[k]).length;
+    const celebrated = React.useRef(false);
+    React.useEffect(() => {
+        if (solvedCount === clues.length && !celebrated.current) {
+            celebrated.current = true;
+            playSound('win', Boolean(props.muted));
+        }
+    }, [solvedCount, clues.length, props.muted]);
 
     // The letters on the board, read off the tiles rather than typed in.
     const letterOf: Record<string, string> = {};
@@ -198,8 +221,9 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
         const id = window.setInterval(() => {
             setRemaining((r) => {
                 if (r <= 1) {
+                    // The clock stops. It never ends the round and never scolds:
+                    // the grid stays open and the student finishes in their own time.
                     window.clearInterval(id);
-                    finish();
                     return 0;
                 }
                 return r - 1;
@@ -234,7 +258,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
         });
         setTyped(next);
         setCursor(Math.min(idx, cells.length - 1));
-        setNote(anyWrong ? 'Not that letter at this square. Keep going.' : '');
+        setNote('');
         const letters: Record<string, string> = {};
         Object.keys(placedRef.current).forEach((k) => {
             const t = tileById[placedRef.current[k]];
@@ -269,6 +293,13 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
         setSolved((s) => ({ ...s, [active.id]: true }));
         setSourceFor(active.id);
         setPicked(null);
+        const nextCombo = combo + 1;
+        setCombo(nextCombo);
+        const earned = 10 + nextCombo * 5;
+        setXp((x) => x + earned);
+        setGain('+' + earned + ' XP' + (nextCombo > 1 ? '  · combo x' + nextCombo : ''));
+        window.setTimeout(() => setGain(''), 1600);
+        playSound('word', Boolean(props.muted));
         setNote('');
         log({ t: Date.now(), k: 'clue_solved', c: active.id });
         const nextUnsolved = clues.filter((c) => !solved[c.id] && c.id !== active.id)[0];
@@ -297,7 +328,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
         if (tile.ch !== expected) {
             a.wrong += 1;
             log({ t: Date.now(), k: 'wrong', c: active.id, cell: key });
-            setNote('Not that letter at this square. Try another tile.');
+            setNote('');
         } else {
             log({ t: Date.now(), k: 'letter', c: active.id, cell: key, ch: tile.ch, ok: true });
             setNote('');
@@ -305,6 +336,9 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
         setPlaced(next);
         placedRef.current = next;
         setPicked(null);
+        setPopped(key);
+        playSound('snap', Boolean(props.muted));
+        window.setTimeout(() => setPopped(''), 320);
         const letters: Record<string, string> = {};
         Object.keys(next).forEach((k) => {
             const t = tileById[next[k]];
@@ -385,8 +419,9 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
         setPlaced(next);
         placedRef.current = next;
         acc.current[active.id].hints += 1;
+        setCombo(0);
         log({ t: Date.now(), k: 'hint', c: active.id, cell: key, ch: want });
-        setNote('One letter placed for you. Hints are recorded in your own log.');
+        setNote('One letter, no charge. Another tap if you want one.');
         const letters: Record<string, string> = {};
         Object.keys(next).forEach((k) => {
             const t = tileById[next[k]];
@@ -412,7 +447,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
         setRevealed((r) => ({ ...r, [active.id]: true }));
         setSourceFor(active.id);
         log({ t: Date.now(), k: 'reveal', c: active.id });
-        setNote('Answer shown. This clue does not count as solved.');
+        setNote('Here it is. On to the next one.');
         const target = clues.filter((c) => !solved[c.id] && c.id !== active.id)[0];
         if (target) {
             accrue();
@@ -434,7 +469,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
             setActiveId(target.id);
             setSourceFor(null);
             setPicked(null);
-            setNote('Clue left for later. It comes back as a revision question on the seventh day.');
+            setNote('Parked for now. It comes back in a week to see if it stuck.');
         }
     };
 
@@ -445,15 +480,27 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
 
     return (
         <div className={'dg-puzzle ' + topicClass}>
+            <div className="dg-modebar">
+                <span className="dg-modelabel">{props.modeLabel || 'Classic grid'}</span>
+                <span className="dg-combo">{combo > 1 ? '⚡ combo x' + combo : combo === 1 ? '⚡ combo x1' : 'Solve two in a row for a combo'}</span>
+                <span className="dg-xpbar" aria-label="Progress to the next unlock">
+                    <span className="dg-xpfill" style={{ width: xpToNext(xp).pct + '%' }} />
+                </span>
+                <span className="dg-xptext">{xpToNext(xp).into}/{xpToNext(xp).need} to the next unlock</span>
+            </div>
+
             <div className="dg-timerbar">
                 <div className="dg-timer" aria-live="polite">
                     <span className={'dg-time' + (low ? ' is-low' : '')}>{mmss(remaining)}</span>
-                    <span className="dg-timelabel">left</span>
+                    <span className="dg-timelabel">{remaining === 0 ? 'time up, grid stays open' : 'left'}</span>
                 </div>
                 <div className="dg-progress" aria-label="Clues solved">
                     <div className="dg-progressfill" style={{ width: Math.round((solvedCount / clues.length) * 100) + '%' }} />
                 </div>
-                <div className="dg-count">{solvedCount} of {clues.length}</div>
+                <div className="dg-count">
+                    <span className="dg-streak" title="Days in a row. Miss today and it goes back to one.">&#9679; {props.streakDays || 1}-day streak</span>
+                    <span className="dg-level">Level {props.level || 1}</span>
+                </div>
             </div>
 
             <div className="dg-cluebar">
@@ -478,7 +525,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
                     <p className="dg-cluetext">{cleanClueText(active.clue)} <span className="dg-len">({active.answer.length})</span></p>
                 )}
                 <div className="dg-clueactions" hidden={Boolean(sourceClue)}>
-                    <button type="button" className="dg-btn is-ghost" onClick={takeHint}>Place a letter</button>
+                    <button type="button" className="dg-btn is-ghost" onClick={takeHint}>Hint</button>
                     <button type="button" className="dg-btn is-ghost" onClick={showAnswer}>Show answer</button>
                     <button type="button" className="dg-btn is-ghost" onClick={skip}>Leave for later</button>
                 </div>
@@ -500,7 +547,8 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
                             + (isActiveCell ? ' is-in' : '')
                             + (isSolvedCell ? ' is-solved' : '')
                             + (isRevealedCell ? ' is-revealed' : '')
-                            + (isDrop ? ' is-drop' : '');
+                            + (isDrop ? ' is-drop' : '')
+                            + (popped === key ? ' is-pop' : '');
                         return (
                             <button
                                 key={key}
@@ -594,6 +642,17 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
                 </div>
             ) : null}
 
+            {solvedCount === clues.length ? (
+                <div className="dg-celebrate">
+                    <span className="dg-celebrateword">Grid complete</span>
+                    <p className="dg-celebrateline">
+                        All {clues.length} in {mmss(props.seconds - remaining)} of your {mmss(props.seconds)}. That is {props.streakDays || 1} day{(props.streakDays || 1) === 1 ? '' : 's'} in a row, level {(props.level || 1) + 1} tomorrow.
+                    </p>
+                    <button type="button" className="dg-btn is-solid" onClick={finish}>See what you picked up</button>
+                </div>
+            ) : null}
+
+            {gain ? <p className="dg-gain">{gain}</p> : null}
             {note ? <p className="dg-note">{note}</p> : null}
             <div className="dg-cluelists">
                 <div>
