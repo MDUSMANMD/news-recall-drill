@@ -1,31 +1,52 @@
 {
  "date": "2027-01-01",
- "generatedAt": "2027-01-01T14:09:02+00:00",
- "generator": "news-crossword-agents/mid",
+ "generatedAt": "2027-01-01T14:17:08+00:00",
+ "generator": "editor pass + build_grid (five answers fixed by the editor)",
  "size": 9,
  "grid": [
-  "#########",
-  "SHAMI####",
-  "###A#M##A",
-  "#PUNJAB#C",
-  "#L#J#M##T",
-  "#A#U#I##O",
-  "#Y##UTTAR",
-  "#E###H###",
-  "ARSENAL##"
+  "SRILANKA#",
+  "H###R####",
+  "A###S####",
+  "M###E##M#",
+  "I###N##A#",
+  "##DRAGON#",
+  "####L##J#",
+  "#######U#",
+  "#########"
  ],
  "clues": [
   {
    "id": "c1",
    "number": 1,
    "dir": "across",
-   "row": 1,
+   "row": 0,
+   "col": 0,
+   "answer": "SRILANKA",
+   "clue": "Which board appointed a former player, Edirimanne, as its acting chief executive?",
+   "topic": "sports",
+   "fact": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
+   "question": "Which board appointed a former player, Edirimanne, as its acting chief executive?",
+   "accept": [
+    "SRILANKA"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPSmp1NDVBZjBlaGRFeHVoTldMclEwRUZPTldlYjVBNDd1YXJDN1NTNHhsMlhMT1d3NDd6bTcxY3hWaVpzUjktYjZHNVRxZlN6TTBRWFBMWnpHY2tsTmpUX3ZkemdzUVUxbHZqNlo3VENqWk9rWTRfc0xLaWNxYW5Sa29IaUVTcHZCWXVpVzVJNWNSX2R1TjU3bG4tV01mUXQ2Vlpta19aREwtVW10VTdhSV9EdEpITENTVlRr0gHCAUFVX3lxTFBzVXU4MHQ0MU84ZHZtd2p1VWRBOUxrV0JhbXhqNVFnYU0ydFBkOFViSzNfZ3QwYzh2UDIwa0xZOENZMzJkLUwwQm5YLWVTYnhtd21YUmY2R0x0SkEzWjE3RE9VYzdBc05seGtEYURGX0ZTV0FpSkxLQlA5TjJLY2N6aEVMLTZBU0FwTFkyc3o3OGVBLXRRZnp2T3d6d0hqVjhtUXFGdWZNTGNxQTFKTnhEWVlmeXhNaldBa2NkNUhfX05R?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c2",
+   "number": 1,
+   "dir": "down",
+   "row": 0,
    "col": 0,
    "answer": "SHAMI",
-   "clue": "Slams politics in Indian cricket, cites Rohit",
+   "clue": "Which India fast bowler said he was never made 'anyone's godfather' while hitting out at politics in Indian cricket?",
    "topic": "sports",
    "fact": "'Never made anyone Godfather': Mohammed Shami slams politics in Indian cricket, cites Rohit...",
-   "question": "Slams politics in Indian cricket, cites Rohit",
+   "question": "Which India fast bowler said he was never made 'anyone's godfather' while hitting out at politics in Indian cricket?",
    "accept": [
     "SHAMI"
    ],
@@ -37,16 +58,37 @@
    }
   },
   {
-   "id": "c2",
+   "id": "c3",
    "number": 2,
    "dir": "down",
-   "row": 1,
-   "col": 3,
+   "row": 0,
+   "col": 4,
+   "answer": "ARSENAL",
+   "clue": "Which club was told by RB Leipzig to wait until the summer window for Antonio Nusa?",
+   "topic": "sports",
+   "fact": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
+   "question": "Which club was told by RB Leipzig to wait until the summer window for Antonio Nusa?",
+   "accept": [
+    "ARSENAL"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
+    "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQV0VJTktKVFA4eG8wM1JrY3VLRUNEbFNZZllSUEl1aXBDUkI1ZjRUcXFHcElnRDZIa1pqc0RYQXNYOHpIbTZPSGpXMFNhcE1ELXBpNm1CR3RUY1RRRXg2V3JqT3dTcEhUWEE2U2pWaC1JZ1AxaXZPbzl3V2lsR0dJaGtwNlQ2bDBsQ0d1N01ScWRMZGkzWW5sMWFpeW5iSEg3SnYya1FHU1VLVHVGcThhOXcxSXhmcVRUMk5uSFhZM3hmZ3Itd1dWSWdncjNsVkM5NzdfaExTVk1KelhmdGFBR2N0MFFmazA3dGVETGduTEpGajA?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c4",
+   "number": 3,
+   "dir": "down",
+   "row": 3,
+   "col": 7,
    "answer": "MANJU",
-   "clue": "First look of Rahul Sadasivan's film with Prithviraj Sukumaran",
+   "clue": "Whose first look did Rahul Sadasivan unveil alongside Prithviraj Sukumaran for the film Odiyan?",
    "topic": "entertainment",
    "fact": "\u2018Odiyan\u2019: First look of Rahul Sadasivan\u2019s film with Prithviraj Sukumaran and Manju Warrier out",
-   "question": "First look of Rahul Sadasivan's film with Prithviraj Sukumaran",
+   "question": "Whose first look did Rahul Sadasivan unveil alongside Prithviraj Sukumaran for the film Odiyan?",
    "accept": [
     "MANJU"
    ],
@@ -58,18 +100,18 @@
    }
   },
   {
-   "id": "c4",
+   "id": "c5",
    "number": 4,
-   "dir": "down",
-   "row": 2,
-   "col": 8,
-   "answer": "ACTOR",
-   "clue": "Actor with blood stained face",
+   "dir": "across",
+   "row": 5,
+   "col": 2,
+   "answer": "DRAGON",
+   "clue": "What is the title of the Jr NTR film whose new poster shows him blood-stained and in sunglasses?",
    "topic": "entertainment",
    "fact": "Jr NTR's 'Dragon's new poster released: Actor seen with blood-stained face and sunglasses; film to release ...",
-   "question": "Actor with blood stained face",
+   "question": "What is the title of the Jr NTR film whose new poster shows him blood-stained and in sunglasses?",
    "accept": [
-    "ACTOR"
+    "DRAGON"
    ],
    "source": {
     "outlet": "Google News",
@@ -77,90 +119,18 @@
     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQd2FsdkVzdlAwa1dLQWgzUGZMX0tGdDVPWnJwS1JMNlktS1NCSXF3UTVqblkyYkgwTFZtZkR4Y2pPam0yYk92djZXYTQtXzhGaWxNaThyU2JuamhETXRKdXR4ZmRqdUdPLXN4SXFfclZZb3h4aU5UYnhZSXJUSE9EdmZxYktnVndRT2tsX3ZTMXdfdms1bGU4ZjYtSFA4WWN4V1Nvd2hzMEtRZUnSAbABQVVfeXFMUC1EZjl1bDlOUHg0UjBRc1pOanRpSld6ZDEwdEtNYmVidXRSbXRZcG1hOXFySWs4YXpVRjI2ckEwUVdSU1NZYldBQ0dVdkd5S2xYMkpXMms3X1VIcXFMREdGUVRPMUxyMGlySG1tQWtjN01aWTFmejlDWFVrdkFjTFJPUTRPYTlzWGM4ME1TaHRHb3lJTS1SMFFJc1kzTTNiOFhua3NfVjZ1Ym00Q3BtWFg?oc=5",
     "date": "1 Jan 2027"
    }
-  },
-  {
-   "id": "c5",
-   "number": 5,
-   "dir": "across",
-   "row": 3,
-   "col": 1,
-   "answer": "PUNJAB",
-   "clue": "Jasvir Singh Garhi Accuses AAP of Anti Dalit Politics, Quits After",
-   "topic": "current_affairs",
-   "fact": "Jasvir Singh Garhi Accuses AAP of Anti-Dalit Politics, Quits After Party Replaces Him as Punjab Poll Candidate",
-   "question": "Jasvir Singh Garhi Accuses AAP of Anti Dalit Politics, Quits After",
-   "accept": [
-    "PUNJAB"
-   ],
-   "source": {
-    "outlet": "Google News",
-    "headline": "Jasvir Singh Garhi Accuses AAP of Anti-Dalit Politics, Quits After Party Replaces Him as Punjab Poll Candidate",
-    "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOblY3MzVPME9ZN1JLZFZOZnJKU1J6YUFnUTRoRFVtNkRtVlB5Tkl2Y3RLdXd5V1pGWGZ2ZEQyYnNMbmRnbktEc1NyRlJRXy1FaEx2emNjRk51WDhPYlZkRWl2bEs0VUd3cXh3eHZzZ2FmVXNIbFB5NmZ3dkF4RURKWVJuTW5GQkV0OFJwdFZ6alZWVmwwMWM3MzcyYjVudUF6aVM5QWIwOUgwT3BTOC1fRy0tVUhRQ2hmWlJqWnBqRl9xR2lxQ0h0bDdlYk53c21pUHo3dA?oc=5",
-    "date": "1 Jan 2027"
-   }
-  },
-  {
-   "id": "c6",
-   "number": 5,
-   "dir": "down",
-   "row": 3,
-   "col": 1,
-   "answer": "PLAYER",
-   "clue": "Player appointed Acting CEO of Sri Lanka Cricket",
-   "topic": "sports",
-   "fact": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
-   "question": "Player appointed Acting CEO of Sri Lanka Cricket",
-   "accept": [
-    "PLAYER"
-   ],
-   "source": {
-    "outlet": "Google News",
-    "headline": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
-    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPSmp1NDVBZjBlaGRFeHVoTldMclEwRUZPTldlYjVBNDd1YXJDN1NTNHhsMlhMT1d3NDd6bTcxY3hWaVpzUjktYjZHNVRxZlN6TTBRWFBMWnpHY2tsTmpUX3ZkemdzUVUxbHZqNlo3VENqWk9rWTRfc0xLaWNxYW5Sa29IaUVTcHZCWXVpVzVJNWNSX2R1TjU3bG4tV01mUXQ2Vlpta19aREwtVW10VTdhSV9EdEpITENTVlRr0gHCAUFVX3lxTFBzVXU4MHQ0MU84ZHZtd2p1VWRBOUxrV0JhbXhqNVFnYU0ydFBkOFViSzNfZ3QwYzh2UDIwa0xZOENZMzJkLUwwQm5YLWVTYnhtd21YUmY2R0x0SkEzWjE3RE9VYzdBc05seGtEYURGX0ZTV0FpSkxLQlA5TjJLY2N6aEVMLTZBU0FwTFkyc3o3OGVBLXRRZnp2T3d6d0hqVjhtUXFGdWZNTGNxQTFKTnhEWVlmeXhNaldBa2NkNUhfX05R?oc=5",
-    "date": "1 Jan 2027"
-   }
-  },
-  {
-   "id": "c8",
-   "number": 7,
-   "dir": "across",
-   "row": 8,
-   "col": 0,
-   "answer": "ARSENAL",
-   "clue": "Encouraged by RB Leipzig to wait until summer transfer window",
-   "topic": "sports",
-   "fact": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
-   "question": "Encouraged by RB Leipzig to wait until summer transfer window",
-   "accept": [
-    "ARSENAL"
-   ],
-   "source": {
-    "outlet": "Google News",
-    "headline": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
-    "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQV0VJTktKVFA4eG8wM1JrY3VLRUNEbFNZZllSUEl1aXBDUkI1ZjRUcXFHcElnRDZIa1pqc0RYQXNYOHpIbTZPSGpXMFNhcE1ELXBpNm1CR3RUY1RRRXg2V3JqT3dTcEhUWEE2U2pWaC1JZ1AxaXZPbzl3V2lsR0dJaGtwNlQ2bDBsQ0d1N01ScWRMZGkzWW5sMWFpeW5iSEg3SnYya1FHU1VLVHVGcThhOXcxSXhmcVRUMk5uSFhZM3hmZ3Itd1dWSWdncjNsVkM5NzdfaExTVk1KelhmdGFBR2N0MFFmazA3dGVETGduTEpGajA?oc=5",
-    "date": "1 Jan 2027"
-   }
   }
  ],
  "status": "approved",
  "review": {
-  "clueRule": false,
-  "failed": [
-   {
-    "answer": "MAMITHA",
-    "why": "clue could not be read as one sentence"
-   },
-   {
-    "answer": "UTTAR",
-    "why": "clue could not be read as one sentence"
-   }
-  ],
+  "clueRule": true,
+  "failed": [],
   "checker": [],
-  "kept": 6
+  "kept": 5
  },
  "approval": {
   "by": "academic head (demo)",
-  "hash": "afc9e0171122",
-  "at": "2027-01-01T14:09:02+00:00"
+  "hash": "a240fe44f140",
+  "at": "2027-01-01T14:17:08+00:00"
  }
 }
