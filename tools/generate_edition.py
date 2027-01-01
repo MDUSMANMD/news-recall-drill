@@ -73,6 +73,128 @@ def clue_has_anchor(clue, answer, headline):
     return any(n.lower() in words for n in names)
 
 
+TOPIC_PREFIX = re.compile(r"^\s*[A-Za-z][A-Za-z _]{2,20}:\s*")
+
+
+# A headline that is a score line, a preview, a table or a box-office count is
+# not a clue and never becomes one.
+JUNK = re.compile(r"(\bvs\b|\bprediction\b|box office|points table|match preview|live update|"
+                  r"\bday \d|\bresult\b|\bschedule\b|\bhow many\b|\d)", re.I)
+ROLES = ("actor", "actress", "director", "minister", "chief", "coach", "captain", "player",
+         "ceo", "chairman", "president", "officer", "singer", "bowler", "batsman",
+         "wicketkeeper", "leader", "governor", "judge", "professor", "doctor", "star")
+STOPWORD_START = {"the", "a", "an", "in", "at", "on", "of", "for", "and", "with", "to", "from"}
+
+
+def normalize(text):
+    out = str(text or "")
+    out = out.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
+    out = re.sub(r"(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])", " ", out)
+    out = re.sub(r"(?<![A-Za-z])'|'(?![A-Za-z])", "", out)
+    return re.sub(r"\s+", " ", out).strip(" \"'")
+
+
+def clue_for(answer, title, sentence):
+    """A definition-style clue: the story described without the answer in it.
+
+    The player has to recognise what is being described, not finish a broken
+    sentence. Anything that reads like a caption, a score line or a table is
+    refused outright, so the day is rebuilt on another story instead.
+    """
+    text = normalize(title)
+    if not text or JUNK.search(text):
+        return None
+    words = text.split()
+    target = answer.lower()
+    idx = [i for i, w in enumerate(words) if w.strip(".,;:'\"").lower() == target]
+    if not idx:
+        return None
+    i = idx[0]
+    start, end = i, i + 1
+    # drop a first name sitting in front of the surname
+    if i > 0 and words[i - 1][:1].isupper() and words[i - 1].lower() not in STOPWORD_START:
+        start = i - 1
+    kept = words[:start] + words[end:]
+    phrase = re.sub(r"\s+", " ", " ".join(kept)).strip(" ,;:-")
+    if len(phrase.split()) < 4:
+        return None
+    if len(phrase.split()) > 11:
+        phrase = " ".join(phrase.split()[:11]).rstrip(" ,;:-")
+    # a headline label ("... : the real story") is not part of the definition
+    if ":" in phrase:
+        parts = [p.strip() for p in phrase.split(":") if len(p.strip().split()) >= 4]
+        if not parts:
+            return None
+        phrase = parts[-1]
+    phrase = re.sub(r"(\.\.\.|\u2026)$", "", phrase).strip(" ,;:-.")
+    words2 = phrase.split()
+    while words2 and words2[-1].lower().strip(".,;:") in TRAILING:
+        words2.pop()
+    phrase = " ".join(words2).strip(" ,;:-.")
+    if len(phrase.split()) < 4:
+        return None
+    if phrase[:1].islower():
+        phrase = phrase[:1].upper() + phrase[1:]
+    # a person is described by their role, not by their name
+    blob = (text + " " + (sentence or "")).lower()
+    role = next((r for r in ROLES if re.search(r"\b" + r + r"\b", blob)), None)
+    first = phrase.split()[0]
+    if role and first[:1].isupper() and first.lower() not in STOPWORD_START and first.lower() != role:
+        phrase = role.capitalize() + " " + " ".join(phrase.split()[1:])
+    if JUNK.search(phrase):
+        return None
+    return phrase
+
+
+TRAILING = {"out", "and", "of", "with", "the", "a", "an", "in", "to", "for", "on", "at", "by", "as", "is", "was"}
+
+
+def sentence_clue(raw):
+    """One clean sentence with a single blank, or None if the text cannot be read.
+
+    Feeds hand over headlines and captions with the spaces knocked out and
+    hyphens where the spaces were, quotes that open and never close, and a topic
+    label glued to the front. This puts the sentence back together, then refuses
+    anything a person could not read once and answer.
+    """
+    text = str(raw or "")
+    text = re.sub(r"^\s*[A-Za-z][A-Za-z _]{2,20}:\s*", "", text)
+    text = text.replace("\u2014", " ").replace("\u2013", " ")
+    text = text.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
+    # a hyphen between two letters is a lost space, not a hyphenated word
+    text = re.sub(r"(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])", " ", text)
+    # quotes that open and never close are feed debris, not punctuation
+    text = re.sub(r"(?<![A-Za-z])'|'(?![A-Za-z])", "", text)
+    text = re.sub(r'\s+', ' ', text).strip(" \"'")
+    if text.count("___") != 1:
+        return None
+    words = text.split()
+    blank = next(i for i, w in enumerate(words) if "___" in w)
+    if len(words) - blank - 1 > 6:
+        words = words[: blank + 7]
+    while words and words[-1].lower().strip(".,;:") in TRAILING:
+        words.pop()
+    text = " ".join(words).strip(" ,;:")
+    if len(words) < 5:
+        return None
+    # the sentence may open with the blank; then the next word has to be a capital
+    first = next((w for w in words if "___" not in w), "")
+    if not first[:1].isupper():
+        return None
+    if text.count("___") != 1:
+        return None
+    return text
+
+
+def clean_clue(text):
+    """One sentence: no doubled topic label, no stray quote from a cut headline."""
+    out = TOPIC_PREFIX.sub("", str(text or ""))
+    out = re.sub(r"\s+", " ", out).strip()
+    out = out.strip("'\"\u2018\u2019\u201c\u201d ")
+    out = re.sub(r"\s+([,.!?;:])", r"\1", out)
+    return out
+
+
 def shape_of(grid):
     """A grid's shape, with letters replaced by dots, so it compares to a template."""
     return tuple("".join("#" if ch == "#" else "." for ch in row) for row in grid)
@@ -107,7 +229,7 @@ def build(date, engine_dir, difficulty, seed, avoid=None):
     """
     avoid = set(avoid or set())
     clean_repeat, last = None, None
-    for attempt in range(10):
+    for attempt in range(25):
         try:
             edition = build_once(date, engine_dir, difficulty, "%s-%d" % (seed, attempt))
         except Exception as error:  # the engine gives up on some days
@@ -152,9 +274,11 @@ def build_once(date, engine_dir, difficulty, seed):
     clues, failed = [], []
     for index, word in enumerate(puzzle["words"], start=1):
         answer = word["answer"]
-        clue = word["clue"]
-        anchor = clue_has_anchor(clue, answer, word["source"]["title"])
-        if len(answer) < 5 or answer.lower() in WEAK or not anchor:
+        clue = clue_for(answer, word["source"]["title"], word.get("sentence") or "")
+        anchor = bool(clue) and clue_has_anchor(clue, answer, word["source"]["title"])
+        if clue is None:
+            failed.append({"answer": answer, "why": "clue could not be read as one sentence"})
+        elif len(answer) < 5 or answer.lower() in WEAK or not anchor:
             failed.append({"answer": answer, "why": "weak" if (len(answer) < 5 or answer.lower() in WEAK) else "no anchor in clue"})
         num = int(re.sub(r"\D", "", word["id"]) or index)
         clues.append({
@@ -167,7 +291,7 @@ def build_once(date, engine_dir, difficulty, seed):
             "clue": clue,
             "topic": word["topic"],
             "fact": word["source"]["title"],
-            "question": "Fill the blank: " + clue,
+            "question": clue,
             "accept": [answer],
             "source": {
                 "outlet": "Google News",
@@ -177,16 +301,20 @@ def build_once(date, engine_dir, difficulty, seed):
             },
         })
 
-    status = "pending" if not failed and not problems else "rejected"
+    # A day that cannot fill eight clean clues keeps the ones that are clean and
+    # runs a shorter mode, rather than showing a mangled clue.
+    bad_answers = {f["answer"] for f in failed}
+    clean = [c for c in clues if c["answer"] not in bad_answers]
+    status = "pending" if len(clean) >= 3 and not problems else "rejected"
     return {
         "date": date,
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "generator": "news-crossword-agents/%s" % difficulty,
         "size": 9,
         "grid": puzzle["grid"],
-        "clues": clues,
+        "clues": clean if status == "pending" else clues,
         "status": status,
-        "review": {"clueRule": not failed, "failed": failed, "checker": problems},
+        "review": {"clueRule": not failed, "failed": failed, "checker": problems, "kept": len(clean)},
     }
 
 
