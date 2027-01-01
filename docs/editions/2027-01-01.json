@@ -1,18 +1,18 @@
 {
  "date": "2027-01-01",
- "generatedAt": "2027-01-01T13:47:05+00:00",
+ "generatedAt": "2027-01-01T14:02:27+00:00",
  "generator": "news-crossword-agents/mid",
  "size": 9,
  "grid": [
   "#########",
-  "SHAMI####",
+  "SANJU####",
   "###A#M##A",
-  "#PUNJAB#C",
-  "#L#J#M##T",
-  "#A#U#I##O",
-  "#Y##UTTAR",
-  "#E###H###",
-  "ARSENAL##"
+  "#MUMBAI#C",
+  "#U#E#M##T",
+  "#I#S#I##O",
+  "#Z##UTTAR",
+  "#Z###H###",
+  "GUJARAT##"
  ],
  "clues": [
   {
@@ -21,18 +21,18 @@
    "dir": "across",
    "row": 1,
    "col": 0,
-   "answer": "SHAMI",
-   "clue": "Sport: Never made anyone godfather' Mohammed ___ slams politics in Indian",
+   "answer": "SANJU",
+   "clue": "World Cup recalled ___ not fans slam BCCI",
    "topic": "sports",
-   "fact": "'Never made anyone Godfather': Mohammed Shami slams politics in Indian cricket, cites Rohit...",
-   "question": "Fill the blank: Sport: Never made anyone godfather' Mohammed ___ slams politics in Indian",
+   "fact": "World Cup recalled, Sanju not; fans slam BCCI over year-end video",
+   "question": "World Cup recalled ___ not fans slam BCCI",
    "accept": [
-    "SHAMI"
+    "SANJU"
    ],
    "source": {
     "outlet": "Google News",
-    "headline": "'Never made anyone Godfather': Mohammed Shami slams politics in Indian cricket, cites Rohit...",
-    "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxORmdtamRVeWl2M3p6ZG5mNWJtVkNYdVU2RENhcWJfVnh1clM0akY0WW96MFJTb2tvTjFXSDlzT29YdTlFZHBZSmdhazVPdE5NN3BoZ00yTXNHQW1xN29zUmZiUHhvb3Z5WV92enJGYzBqYWhKRHF1c3BmVnBDLTMyRE10MjA5X1BTVGttVTZnWmdQXzBia1RFXzVuVm1WU20zV2ZkelFkd2VlVThVVU83SW1KckVrYW8xcEdZVnRJNkVxNDMxb3V0bGFRWTk2cGkyVUFKZHdiVjNrc3VaZktrNVBsam1fY0NCRFJycTZQZC1mNnB4VnY2TEpfQ0VhYlhURF9VNzdQNGXSAY4CQVVfeXFMTWxZdnNINnpuQnBlam1mRGZBNWFNSTV0N1lYdmdtcmFKWGRGWndURmI5YV91M2pvS1dKMXRBY2czUzZTNUk3UmZfNzBGdTZ2MlAxX1AxU2tWeF9pSjBGTHFCWFRnOXdVWXZaaU4zbFcyUDRyM0tobVJGNnc2ZnNtZU1JX1hOUnVxeGRsZkFyWlRzYzFxa200Tk9XbEhBeDZmRlRQbHczV3UxUTlfRXY0ajFzN285NkFHeGdwNVo4LUE0MTBIUEhKd2tuN1hBVldPVjlYS2FSUXhCekRDVHhRN2RJOGJ2by1FMUl5aFFRWGlsdEhnUldqVThuY0d2Y3hvemk4NW9zb0pDVUhaZGxn?oc=5",
+    "headline": "World Cup recalled, Sanju not; fans slam BCCI over year-end video",
+    "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNZnloMVBaMmgydUZVZFBpQjQyT19sVFZWMEJSd1R1NzhoZzlSVHBTWlM1OGE0Q0ZwZUJnN05nc2dIYWRuWm5yLU05LXgwajRqbFRJVU9kcnJ3N3Bkellmc3lScEtTdWp3RGRKdWpPUDRhdThiZUNRMjY4S1VMZ3JmLXhZdGxHdFZKYmJueVFXNTN0NDEtQXdReHdlS3dnMWh3ZDhSLXIzYTBwR0NaMkNWazA5UTDSAboBQVVfeXFMTngxSkFicEN1YWZhVVNzUmxNUEVSV2JSdC1lZjBIUkR1ZGhzV2thUExyVUZjbllmSXNDODgxaUppT3JLNld5bV9lOVpKalBMM3hKcUZ5MU12YzNYZ2dJV2tENUdYUkZNWjZXZkhXYURINTNvbXJCUjcwSVVtNkVOV2pjd2sxQWdNVjlTTnR2dEpzZVVsMnhXdnBlV3NHOUxJMHhIeVhzWkNtZDY1LWNuYjFOYktlbWdwclhR?oc=5",
     "date": "1 Jan 2027"
    }
   },
@@ -42,18 +42,18 @@
    "dir": "down",
    "row": 1,
    "col": 3,
-   "answer": "MANJU",
-   "clue": "Entertainment: Odiyan\u2019 First look of Rahul Sadasivan\u2019s film with Prithviraj Sukumaran and ___ Warrier out",
+   "answer": "JAMES",
+   "clue": "Villeneuve calls directing next ___ Bond film a joy Tap",
    "topic": "entertainment",
-   "fact": "\u2018Odiyan\u2019: First look of Rahul Sadasivan\u2019s film with Prithviraj Sukumaran and Manju Warrier out",
-   "question": "Fill the blank: Entertainment: Odiyan\u2019 First look of Rahul Sadasivan\u2019s film with Prithviraj Sukumaran and ___ Warrier out",
+   "fact": "Villeneuve calls directing next James Bond film a 'joy' | Tap to know more | Inshorts",
+   "question": "Villeneuve calls directing next ___ Bond film a joy Tap",
    "accept": [
-    "MANJU"
+    "JAMES"
    ],
    "source": {
     "outlet": "Google News",
-    "headline": "\u2018Odiyan\u2019: First look of Rahul Sadasivan\u2019s film with Prithviraj Sukumaran and Manju Warrier out",
-    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOd0RpeDROaFRiQ1B3b19mSEkyVC1TekpEcWVhWXdJckJJODNfNTY1bXdGSGZ6OEJJMU1yUS13UUVLaTVTWWlPSTRiUEFxMnJUNFI1ZjlHUHN4b3QtU0piQjd4S2hUVVNWelB5cXF0S2lBVHhSRkpKN2RRWFE0NmdIUUFTUjlTdkdTWEJjQW9rYUJDQm9IY3pjeHNGSVdWNS1DaFVCRFdXQXNWQVZvRXJYcGxSWmJ4SkM3VWhuNC1YQjQzZ0NRVTJsQnVaSWVTeXVRMkFVSmg5NzRSNExaZ290Y29FMGFidWFraVFj0gHyAUFVX3lxTFByTTdrTmt1N3AtUkRma2ozenZ2TVZHbExTR20tRHgzb2ZQYllvdWVURndDS3RKNUNUVHdHRWJ1LWs3d1htUF9PVk5EX05SdHBGemtUMlB2THZwcmhuZmRXcEZfWDlhV1RzYUplY3pYOVMwd2ZwWi04dzM1X2lQUUNPQUk2emhxd1RKdDdHTWFSbE5zbnZIWE1UYVVrV3dXdmxfSGd6b2QzSU9vNklZVzlmQ1lVb2pYZWd0VEdIUWVSdjFGakJfdUpRMHV1Yjc2Ql94X2Z6dGVQa0oyOFZ4VFE5cDdvZTBQWGRfcDBMRXZGMWJB?oc=5",
+    "headline": "Villeneuve calls directing next James Bond film a 'joy' | Tap to know more | Inshorts",
+    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQWkp1Y0NRLUhaXzdVdTJIOFBPMHhlbmJmQWtDT1JMdE1RSm5tMU1MU05NVWhpdWl6c3RxcGdXcDRDVE9aalBobWoyekFnTU9VdEdCQUlncmw5cWxfZE9KalgwSEVfYmxTVG05QzUwRHlRNk1Odi1zSG1Pbnc4ZVpXRDZlMlFNaVpHNnhyR3pHX0NaRkNUZWQzdTln0gGfAUFVX3lxTE81T3VVSmNENmE3S18zUzVIQ1NNcGM4X3FONGRVSGdrTWdGeEYtNFp3SzNzUnpoemx4cEVjdEc5OGViUWRFU1MybFdMY0xTWkhkTTZtdTVVOVBwOWlCdWNjLTJoZXcwd0tnZV9EdHluWGt2QkFUSmhRV1VvSHdoR25FYzNuYjhQRGZuVVNsc09UaU0tNmh2dm1yYWVmSEFycw?oc=5",
     "date": "1 Jan 2027"
    }
   },
@@ -64,10 +64,10 @@
    "row": 2,
    "col": 5,
    "answer": "MAMITHA",
-   "clue": "Entertainment: Irandu vaanam' Box Office Day ___ Baiju film hits crore worldwide ends first week",
+   "clue": "Irandu vaanam Box Office Day ___ Baiju film hits crore worldwide ends",
    "topic": "entertainment",
    "fact": "'Irandu Vaanam' Box Office Day 7: Mamitha Baiju film hits \u20b991.50 crore worldwide, ends first week with highest single-day collection yet",
-   "question": "Fill the blank: Entertainment: Irandu vaanam' Box Office Day ___ Baiju film hits crore worldwide ends first week",
+   "question": "Irandu vaanam Box Office Day ___ Baiju film hits crore worldwide ends",
    "accept": [
     "MAMITHA"
    ],
@@ -85,10 +85,10 @@
    "row": 2,
    "col": 8,
    "answer": "ACTOR",
-   "clue": "Entertainment: ___ Reveals What Working With Sandeep Reddy Vanga Is Like Never Seen Him Sit For minutes'",
+   "clue": "___ Reveals What Working With Sandeep Reddy",
    "topic": "entertainment",
    "fact": "Jr NTR's 'Dragon's new poster released: Actor seen with blood-stained face and sunglasses; film to release ...",
-   "question": "Fill the blank: Entertainment: ___ Reveals What Working With Sandeep Reddy Vanga Is Like Never Seen Him Sit For minutes'",
+   "question": "___ Reveals What Working With Sandeep Reddy",
    "accept": [
     "ACTOR"
    ],
@@ -105,18 +105,18 @@
    "dir": "across",
    "row": 3,
    "col": 1,
-   "answer": "PUNJAB",
-   "clue": "Current affairs: Jasvir singh garhi accuses AAP of anti-Dalit politics quits after party replaces him as ___ poll candidate",
-   "topic": "current_affairs",
-   "fact": "Jasvir Singh Garhi Accuses AAP of Anti-Dalit Politics, Quits After Party Replaces Him as Punjab Poll Candidate",
-   "question": "Fill the blank: Current affairs: Jasvir singh garhi accuses AAP of anti-Dalit politics quits after party replaces him as ___ poll candidate",
+   "answer": "MUMBAI",
+   "clue": "VHT QF MUM vs UP Match Prediction Who will win today's Vijay Hazare Trophy match between ___ vs Uttar Pradesh",
+   "topic": "sports",
+   "fact": "VHT 2026-27: QF2, MUM vs UP Match Prediction \u2013 Who will win today\u2019s Vijay Hazare Trophy match between Mumbai vs Uttar Pradesh?",
+   "question": "VHT QF MUM vs UP Match Prediction Who will win today's Vijay Hazare Trophy match between ___ vs Uttar Pradesh",
    "accept": [
-    "PUNJAB"
+    "MUMBAI"
    ],
    "source": {
     "outlet": "Google News",
-    "headline": "Jasvir Singh Garhi Accuses AAP of Anti-Dalit Politics, Quits After Party Replaces Him as Punjab Poll Candidate",
-    "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOblY3MzVPME9ZN1JLZFZOZnJKU1J6YUFnUTRoRFVtNkRtVlB5Tkl2Y3RLdXd5V1pGWGZ2ZEQyYnNMbmRnbktEc1NyRlJRXy1FaEx2emNjRk51WDhPYlZkRWl2bEs0VUd3cXh3eHZzZ2FmVXNIbFB5NmZ3dkF4RURKWVJuTW5GQkV0OFJwdFZ6alZWVmwwMWM3MzcyYjVudUF6aVM5QWIwOUgwT3BTOC1fRy0tVUhRQ2hmWlJqWnBqRl9xR2lxQ0h0bDdlYk53c21pUHo3dA?oc=5",
+    "headline": "VHT 2026-27: QF2, MUM vs UP Match Prediction \u2013 Who will win today\u2019s Vijay Hazare Trophy match between Mumbai vs Uttar Pradesh?",
+    "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOa2k0WUdqQW1sUEdHV1gwVm81LW45a3cxNjB2VFdpMXQzblBPeUo5ekRLWEpqUVlBQy1WVXZiajV3UC1KcDAwZTZaV0tvUldOMjBPN1V3SXIxWnpoVmFEQWlINS1vMDFUeGg4ZV9wREpzdVdkMjYxY1V4SHd3TUd3SHNINVNMb3Q3RG93VXdPY18tZ2JiMy16SU9rU3d6WEVMazFfbnNBREJicDFGMllGYzFCbWlOazR5MFUtc3pWQk5SRHZQbWZtbW1SVTAta2JaVDduV0RjSFZiS2tKQ1V3SFRBY2gyTEstUFh1djFHU0c0ZzhlelYzT0gxVHdyS3c0RWhaNjhR0gGOAkFVX3lxTFBNeEdEYlRVY3YxajlHc1NlS2F4NEFlbHdQZ1Y2dzNuc0Fkelg0WFRodkRzQkV4UkdhcTBSVlNMdUN4Zld2aElYNXkwTDZIX3lKMHJkVUVickpWTlNoUDV0QURsb0o1Z25SbGRLbENnSkJsYURSMUdteEtpWF9pay1zQlIzWndLTE5mb3Jyc242SVZtS3VVMjltcTh5UDEzdF9VZ053WW42SjB0bFUwUWE2NTM0SjZJdDQ1TWtzay1FbTFOVmEtS3dpZkg4bUpVRU1CeWRrOEZjajJNWmxLUENCazhmOV9zU29iZTdZOGI1ek1od1RDdE40Ql9VdnZISG9VSjd1VkxhbFdBaTVWZw?oc=5",
     "date": "1 Jan 2027"
    }
   },
@@ -126,18 +126,18 @@
    "dir": "down",
    "row": 3,
    "col": 1,
-   "answer": "PLAYER",
-   "clue": "Sport: ___ Edirimanne appointed Acting CEO of Sri Lanka Cricket",
-   "topic": "sports",
-   "fact": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
-   "question": "Fill the blank: Sport: ___ Edirimanne appointed Acting CEO of Sri Lanka Cricket",
+   "answer": "MUIZZU",
+   "clue": "India shouldn't take ___ bait its stake in the Maldives",
+   "topic": "current_affairs",
+   "fact": "India shouldn\u2019t take Muizzu\u2019s bait. Its stake in the Maldives is bigger than his rhetoric",
+   "question": "India shouldn't take ___ bait its stake in the Maldives",
    "accept": [
-    "PLAYER"
+    "MUIZZU"
    ],
    "source": {
     "outlet": "Google News",
-    "headline": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
-    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPSmp1NDVBZjBlaGRFeHVoTldMclEwRUZPTldlYjVBNDd1YXJDN1NTNHhsMlhMT1d3NDd6bTcxY3hWaVpzUjktYjZHNVRxZlN6TTBRWFBMWnpHY2tsTmpUX3ZkemdzUVUxbHZqNlo3VENqWk9rWTRfc0xLaWNxYW5Sa29IaUVTcHZCWXVpVzVJNWNSX2R1TjU3bG4tV01mUXQ2Vlpta19aREwtVW10VTdhSV9EdEpITENTVlRr0gHCAUFVX3lxTFBzVXU4MHQ0MU84ZHZtd2p1VWRBOUxrV0JhbXhqNVFnYU0ydFBkOFViSzNfZ3QwYzh2UDIwa0xZOENZMzJkLUwwQm5YLWVTYnhtd21YUmY2R0x0SkEzWjE3RE9VYzdBc05seGtEYURGX0ZTV0FpSkxLQlA5TjJLY2N6aEVMLTZBU0FwTFkyc3o3OGVBLXRRZnp2T3d6d0hqVjhtUXFGdWZNTGNxQTFKTnhEWVlmeXhNaldBa2NkNUhfX05R?oc=5",
+    "headline": "India shouldn\u2019t take Muizzu\u2019s bait. Its stake in the Maldives is bigger than his rhetoric",
+    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE02WHZmZm5JUXlVSUl2M1RkWjg0cUxGTWh4UDJQQ1dCc3VsV3BVN0J0RGtkdkstTFlNZFpyY1g1TTk4NWlvTHRzSUFNMHFpbE9FRDBobnVOV3hjODU0SkhqaERnMVBpUWh5M2lQelhlS0JYTGpi0gF6QVVfeXFMT0s1VV96UFhkdXBaeFdscU9WaEFmMlZqazBEcEdTVm1jck92MjB5QkNlMVpJMjZYUUVnbWpHbWxFa2xTVTZ6Y2F5TWdwa0JCZ0RKMFdGbXQ1dEdLYkQ4UlZGWDY1eVkyLVpPbElkcTVBSzJKWmhJOEY2UGc?oc=5",
     "date": "1 Jan 2027"
    }
   },
@@ -148,10 +148,10 @@
    "row": 6,
    "col": 4,
    "answer": "UTTAR",
-   "clue": "Sport: VHT QF MUM vs UP Match Prediction Who will win today\u2019s Vijay Hazare Trophy match between Mumbai vs ___ Pradesh",
+   "clue": "VHT QF MUM vs UP Match Prediction Who will win today's Vijay Hazare Trophy match between Mumbai vs ___ Pradesh",
    "topic": "sports",
    "fact": "VHT 2026-27: QF2, MUM vs UP Match Prediction \u2013 Who will win today\u2019s Vijay Hazare Trophy match between Mumbai vs Uttar Pradesh?",
-   "question": "Fill the blank: Sport: VHT QF MUM vs UP Match Prediction Who will win today\u2019s Vijay Hazare Trophy match between Mumbai vs ___ Pradesh",
+   "question": "VHT QF MUM vs UP Match Prediction Who will win today's Vijay Hazare Trophy match between Mumbai vs ___ Pradesh",
    "accept": [
     "UTTAR"
    ],
@@ -168,18 +168,18 @@
    "dir": "across",
    "row": 8,
    "col": 0,
-   "answer": "ARSENAL",
-   "clue": "Sport: ___ encouraged by RB Leipzig to wait until summer transfer window for Antonio",
+   "answer": "GUJARAT",
+   "clue": "January karnataka vs ___ cricket",
    "topic": "sports",
-   "fact": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
-   "question": "Fill the blank: Sport: ___ encouraged by RB Leipzig to wait until summer transfer window for Antonio",
+   "fact": "January 2, 2027: Karnataka vs Gujarat Cricket Prediction Market",
+   "question": "January karnataka vs ___ cricket",
    "accept": [
-    "ARSENAL"
+    "GUJARAT"
    ],
    "source": {
     "outlet": "Google News",
-    "headline": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
-    "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQV0VJTktKVFA4eG8wM1JrY3VLRUNEbFNZZllSUEl1aXBDUkI1ZjRUcXFHcElnRDZIa1pqc0RYQXNYOHpIbTZPSGpXMFNhcE1ELXBpNm1CR3RUY1RRRXg2V3JqT3dTcEhUWEE2U2pWaC1JZ1AxaXZPbzl3V2lsR0dJaGtwNlQ2bDBsQ0d1N01ScWRMZGkzWW5sMWFpeW5iSEg3SnYya1FHU1VLVHVGcThhOXcxSXhmcVRUMk5uSFhZM3hmZ3Itd1dWSWdncjNsVkM5NzdfaExTVk1KelhmdGFBR2N0MFFmazA3dGVETGduTEpGajA?oc=5",
+    "headline": "January 2, 2027: Karnataka vs Gujarat Cricket Prediction Market",
+    "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPQ25TQlVnRXV6dzlES2VOd3hXdFlmUEFsOTVkbTMwNXZyZjN3N2hPdFRhMVRiWFdjWjdpbTN2Y3Z6WnVyY0hVaGdoRG9Xc0x6aWU5WWdrdjFBMno3TFB4QlM4SVZEaXlqU0dMZGZqUmtpXzdqaWtwbC1JVWt6ZGdpMkFyb0Z6eWdJdkE4MmR6QlB2blR6ZUlrN0pDUQ?oc=5",
     "date": "1 Jan 2027"
    }
   }
@@ -192,7 +192,7 @@
  },
  "approval": {
   "by": "academic head (demo)",
-  "hash": "a1dc647c7037",
-  "at": "2027-01-01T13:47:05+00:00"
+  "hash": "ee495dc93cee",
+  "at": "2027-01-01T14:02:27+00:00"
  }
 }
