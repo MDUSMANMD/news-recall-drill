@@ -194,7 +194,7 @@ export function App() {
             <main className={'dg-main' + (view === 'owner' || view === 'faculty' ? ' is-wide' : '')}>
                 {view === 'today' ? (
                     playing ? (
-                        <Puzzle seconds={edition.seconds} onFinish={finishSession} />
+                        <Puzzle seconds={edition.seconds} inputMode={settings.inputMode === 'type' ? 'type' : 'drag'} onFinish={finishSession} />
                     ) : last ? (
                         <ResultScreen session={last} history={history} share={share} onShare={(v) => setSettings({ ...settings, share: v })} onRecord={() => setView('record')} onRevision={() => setView('revision')} onReplay={() => { setLast(null); setPlaying(true); }} />
                     ) : todaySession ? (
@@ -280,6 +280,40 @@ export function App() {
                             </label>
                             <p className="dg-fine">Status: {share ? 'On. Your summaries are included in the batch totals.' : 'Off. Nothing of yours is counted in the batch.'}</p>
                             <button type="button" className="dg-btn is-ghost" onClick={() => setView('privacy')}>See exactly what would leave this device</button>
+                        </div>
+
+                        <div className="dg-card">
+                            <h2 className="dg-h2">How you fill the grid</h2>
+                            <p className="dg-lede">
+                                Drag letters is the default: pick a tile up and drop it in a square. On a small screen you
+                                can also tap a tile and then tap the square. Type letters turns the keyboard on instead.
+                            </p>
+                            <div className="dg-choice">
+                                <label className={'dg-choiceopt' + (settings.inputMode === 'type' ? '' : ' is-on')}>
+                                    <input
+                                        type="radio"
+                                        name="inputmode"
+                                        checked={settings.inputMode !== 'type'}
+                                        onChange={() => setSettings({ ...settings, inputMode: 'drag' })}
+                                    />
+                                    <span>
+                                        <strong>Drag letters</strong>
+                                        <span className="dg-switchhint">A bank of tiles under the grid. Drag one into a square, or tap the tile and then the square.</span>
+                                    </span>
+                                </label>
+                                <label className={'dg-choiceopt' + (settings.inputMode === 'type' ? ' is-on' : '')}>
+                                    <input
+                                        type="radio"
+                                        name="inputmode"
+                                        checked={settings.inputMode === 'type'}
+                                        onChange={() => setSettings({ ...settings, inputMode: 'type' })}
+                                    />
+                                    <span>
+                                        <strong>Type letters</strong>
+                                        <span className="dg-switchhint">The keyboard fills the grid, as before. Backspace takes a letter back.</span>
+                                    </span>
+                                </label>
+                            </div>
                         </div>
 
                         <div className="dg-card">
