@@ -513,7 +513,7 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
                         <span className="dg-badge">One thing you learned</span>
                         <p className="dg-sourcehead">{learned.source.headline}</p>
                         <p className="dg-fine">
-                            {learned.source.outlet} &middot; {dayLabel(learned.source.date || session.date)}
+                            {learned.source.outlet} &middot; {safeDay(learned.source.date, session.date)}
                         </p>
                     </div>
                 ) : null}
@@ -563,6 +563,11 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
             </div>
         </div>
     );
+}
+
+function safeDay(value: string | undefined, fallback: string): string {
+    if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) return dayLabel(value);
+    return dayLabel(fallback);
 }
 
 function clueRef(clue: Clue): string {
