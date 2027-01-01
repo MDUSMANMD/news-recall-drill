@@ -3,6 +3,7 @@ import { clues, Clue, edition, gridRows, gridCols } from './content';
 import { ClueResult, LogEvent, Session, mmss, todayISO } from './logic';
 
 type Acc = { seconds: number; letters: number; wrong: number; hints: number; sources: number };
+type Tile = { id: string; ch: string };
 
 function cellKey(r: number, c: number) {
     return r + ',' + c;
@@ -55,38 +56,65 @@ function emptyAcc(): Acc {
     return { seconds: 0, letters: 0, wrong: 0, hints: 0, sources: 0 };
 }
 
+// One tile per letter of the clue's answer, shuffled the same way every time
+// that clue is opened so a student who comes back sees the same bank.
+function tilesFor(clue: Clue): Tile[] {
+    const tiles = clue.answer.split('').map((ch, i) => ({ id: clue.id + ':' + i, ch }));
+    let seed = 0;
+    for (let i = 0; i < clue.id.length; i += 1) seed = (seed * 31 + clue.id.charCodeAt(i)) % 100000;
+    for (let i = tiles.length - 1; i > 0; i -= 1) {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        const j = seed % (i + 1);
+        const swap = tiles[i];
+        tiles[i] = tiles[j];
+        tiles[j] = swap;
+    }
+    return tiles;
+}
+
 export function Puzzle(props: { seconds: number; onFinish: (session: Session) => void }) {
     const [remaining, setRemaining] = React.useState(props.seconds);
-    const [letters, setLetters] = React.useState<Record<string, string>>({});
+    const [placed, setPlaced] = React.useState<Record<string, string>>({});
     const [activeId, setActiveId] = React.useState<string>(clues[0].id);
-    const [cursor, setCursor] = React.useState(0);
     const [solved, setSolved] = React.useState<Record<string, boolean>>({});
     const [revealed, setRevealed] = React.useState<Record<string, boolean>>({});
     const [sourceFor, setSourceFor] = React.useState<string | null>(null);
     const [note, setNote] = React.useState<string>('');
+    const [picked, setPicked] = React.useState<string | null>(null);
+    const [drag, setDrag] = React.useState<{ tileId: string; x: number; y: number; over: string | null } | null>(null);
 
     const acc = React.useRef<Record<string, Acc>>({});
     const events = React.useRef<LogEvent[]>([]);
     const clueStart = React.useRef<number>(Date.now());
     const startedAt = React.useRef<number>(Date.now());
     const finished = React.useRef(false);
-    const inputRef = React.useRef<HTMLInputElement | null>(null);
     const activeRef = React.useRef<string>(activeId);
-    const lettersRef = React.useRef<Record<string, string>>({});
+    const placedRef = React.useRef<Record<string, string>>({});
+    const dragRef = React.useRef<{ tileId: string; moved: boolean } | null>(null);
 
     clues.forEach((c) => {
         if (!acc.current[c.id]) acc.current[c.id] = emptyAcc();
     });
 
     activeRef.current = activeId;
-    lettersRef.current = letters;
+    placedRef.current = placed;
 
     const clueCells = React.useMemo(buildClueCells, [clues.length, clues[0] ? clues[0].id : '']);
     const cellClues = React.useMemo(() => buildCellClues(clueCells), [clueCells]);
     const cellNumbers = React.useMemo(buildCellNumbers, [clues.length, clues[0] ? clues[0].id : '']);
 
     const active = clues.filter((c) => c.id === activeId)[0] || clues[0];
+    const activeTiles = React.useMemo(() => tilesFor(active), [active.id]);
     const solvedCount = Object.keys(solved).filter((k) => solved[k]).length;
+
+    // The letters on the board, read off the tiles rather than typed in.
+    const letterOf: Record<string, string> = {};
+    const tileById: Record<string, Tile> = {};
+    clues.forEach((c) => tilesFor(c).forEach((t) => { tileById[t.id] = t; }));
+    Object.keys(placed).forEach((k) => {
+        const tile = tileById[placed[k]];
+        if (tile) letterOf[k] = tile.ch;
+    });
 
     const log = (event: LogEvent) => {
         events.current.push(event);
@@ -143,115 +171,148 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
         return () => window.clearInterval(id);
     }, [finish, sourceFor]);
 
-    React.useEffect(() => {
-        if (inputRef.current) inputRef.current.focus();
-    }, []);
-
     const completeIfDone = (nextLetters: Record<string, string>) => {
         const cells = clueCells[active.id];
         const done = cells.every((k, i) => (nextLetters[k] || '') === active.answer[i]);
         if (!done) return;
         setSolved((s) => ({ ...s, [active.id]: true }));
         setSourceFor(active.id);
+        setPicked(null);
         setNote('');
         log({ t: Date.now(), k: 'clue_solved', c: active.id });
-        const next = clues.filter((c) => c.id !== active.id && !solved[c.id] && !(c.id === active.id))[0];
         const nextUnsolved = clues.filter((c) => !solved[c.id] && c.id !== active.id)[0];
-        const target = nextUnsolved || next;
-        if (target) {
+        if (nextUnsolved) {
             accrue();
-            setActiveId(target.id);
-            setCursor(0);
+            setActiveId(nextUnsolved.id);
         }
     };
 
-    const typeText = (raw: string) => {
-        const chars = raw.toUpperCase().replace(/[^A-Z]/g, '').split('');
-        if (!chars.length) return;
+    const placeTile = (tileId: string, key: string) => {
         const cells = clueCells[active.id];
-        let idx = Math.min(cursor, cells.length - 1);
-        const next = { ...letters };
+        const idx = cells.indexOf(key);
+        const tile = tileById[tileId];
+        if (idx === -1 || !tile) return;
+        const expected = active.answer[idx];
         const a = acc.current[active.id];
-        let anyWrong = false;
-        chars.forEach((ch) => {
-            if (idx >= cells.length) return;
-            const key = cells[idx];
-            const expected = active.answer[idx];
-            const ok = ch === expected;
-            next[key] = ch;
-            a.letters += 1;
-            if (!ok) {
-                a.wrong += 1;
-                anyWrong = true;
-                // The mistyped character is counted, never stored.
-                log({ t: Date.now(), k: 'wrong', c: active.id, cell: key });
-            } else {
-                log({ t: Date.now(), k: 'letter', c: active.id, cell: key, ch, ok: true });
-            }
-            idx += 1;
+        const next = { ...placedRef.current };
+        // A tile already in this cell goes back to the bank.
+        delete next[key];
+        // A tile used elsewhere on the board moves here.
+        Object.keys(next).forEach((k) => {
+            if (next[k] === tileId) delete next[k];
         });
-        setLetters(next);
-        setCursor(Math.min(idx, cells.length - 1));
-        setNote(anyWrong ? 'Not that letter at this square. Keep going.' : '');
-        completeIfDone(next);
+        next[key] = tileId;
+        a.letters += 1;
+        if (tile.ch !== expected) {
+            a.wrong += 1;
+            log({ t: Date.now(), k: 'wrong', c: active.id, cell: key });
+            setNote('Not that letter at this square. Try another tile.');
+        } else {
+            log({ t: Date.now(), k: 'letter', c: active.id, cell: key, ch: tile.ch, ok: true });
+            setNote('');
+        }
+        setPlaced(next);
+        placedRef.current = next;
+        setPicked(null);
+        const letters: Record<string, string> = {};
+        Object.keys(next).forEach((k) => {
+            const t = tileById[next[k]];
+            if (t) letters[k] = t.ch;
+        });
+        completeIfDone(letters);
     };
 
-    const backspace = () => {
-        const cells = clueCells[active.id];
-        const idx = Math.min(cursor, cells.length - 1);
-        const key = cells[idx];
-        if (letters[key]) {
-            const next = { ...letters };
-            delete next[key];
-            setLetters(next);
-            log({ t: Date.now(), k: 'erase', c: active.id, cell: key });
-        } else if (idx > 0) {
-            const prevKey = cells[idx - 1];
-            const next = { ...letters };
-            delete next[prevKey];
-            setLetters(next);
-            setCursor(idx - 1);
-            log({ t: Date.now(), k: 'erase', c: active.id, cell: prevKey });
-        }
+    const removeTile = (key: string) => {
+        if (!placed[key]) return;
+        const next = { ...placed };
+        delete next[key];
+        setPlaced(next);
+        placedRef.current = next;
+        log({ t: Date.now(), k: 'erase', c: active.id, cell: key });
     };
+
+    // Drag: pointer events cover mouse and touch. A tile follows the finger and
+    // drops on whatever cell is under it.
+    React.useEffect(() => {
+        if (!drag) return undefined;
+        const move = (e: PointerEvent) => {
+            if (dragRef.current) dragRef.current.moved = true;
+            const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+            const cell = el && el.closest ? (el.closest('[data-cell]') as HTMLElement | null) : null;
+            setDrag({ tileId: drag.tileId, x: e.clientX, y: e.clientY, over: cell ? cell.getAttribute('data-cell') : null });
+        };
+        const up = (e: PointerEvent) => {
+            const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+            const cell = el && el.closest ? (el.closest('[data-cell]') as HTMLElement | null) : null;
+            const key = cell ? cell.getAttribute('data-cell') : null;
+            if (key && dragRef.current && dragRef.current.moved) placeTile(drag.tileId, key);
+            dragRef.current = null;
+            setDrag(null);
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        return () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+        };
+    }, [drag]);
 
     const pickCell = (key: string) => {
         const ids = cellClues[key] || [];
         if (!ids.length) return;
+        if (placed[key]) {
+            removeTile(key);
+            return;
+        }
+        if (picked && ids.indexOf(active.id) >= 0) {
+            placeTile(picked, key);
+            return;
+        }
         const current = active.id;
         const target = ids.length > 1 ? (ids.indexOf(current) >= 0 ? ids[(ids.indexOf(current) + 1) % ids.length] : ids[0]) : ids[0];
         if (target !== current) {
             accrue();
             setActiveId(target);
-            setCursor(clueCells[target].indexOf(key));
             log({ t: Date.now(), k: 'select_clue', c: target });
-        } else {
-            setCursor(clueCells[current].indexOf(key));
         }
-        if (inputRef.current) inputRef.current.focus();
     };
 
     const takeHint = () => {
         const cells = clueCells[active.id];
-        const idx = cells.findIndex((k, i) => (letters[k] || '') !== active.answer[i]);
+        const idx = cells.findIndex((k, i) => (letterOf[k] || '') !== active.answer[i]);
         if (idx === -1) return;
         const key = cells[idx];
-        const next = { ...letters, [key]: active.answer[idx] };
-        setLetters(next);
+        const want = active.answer[idx];
+        const spare = activeTiles.filter((t) => !Object.keys(placed).some((k) => placed[k] === t.id) && t.ch === want)[0];
+        if (!spare) return;
+        const next = { ...placed, [key]: spare.id };
+        setPlaced(next);
+        placedRef.current = next;
         acc.current[active.id].hints += 1;
-        log({ t: Date.now(), k: 'hint', c: active.id, cell: key, ch: active.answer[idx] });
-        setNote('One letter revealed. Hints are recorded in your own log.');
-        setCursor(Math.min(idx + 1, cells.length - 1));
-        completeIfDone(next);
+        log({ t: Date.now(), k: 'hint', c: active.id, cell: key, ch: want });
+        setNote('One letter placed for you. Hints are recorded in your own log.');
+        const letters: Record<string, string> = {};
+        Object.keys(next).forEach((k) => {
+            const t = tileById[next[k]];
+            if (t) letters[k] = t.ch;
+        });
+        completeIfDone(letters);
     };
 
     const showAnswer = () => {
         const cells = clueCells[active.id];
-        const next = { ...letters };
+        const next = { ...placed };
+        const pool = activeTiles.filter((t) => !Object.keys(placed).some((k) => placed[k] === t.id));
         cells.forEach((k, i) => {
-            next[k] = active.answer[i];
+            if (letterOf[k] === active.answer[i]) return;
+            const tile = pool.filter((t) => t.ch === active.answer[i])[0];
+            if (tile) {
+                next[k] = tile.id;
+                pool.splice(pool.indexOf(tile), 1);
+            }
         });
-        setLetters(next);
+        setPlaced(next);
+        placedRef.current = next;
         setRevealed((r) => ({ ...r, [active.id]: true }));
         setSourceFor(active.id);
         log({ t: Date.now(), k: 'reveal', c: active.id });
@@ -260,7 +321,6 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
         if (target) {
             accrue();
             setActiveId(target.id);
-            setCursor(0);
         }
     };
 
@@ -276,17 +336,19 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
         if (target) {
             accrue();
             setActiveId(target.id);
-            setCursor(0);
             setSourceFor(null);
-            setNote('Clue left for later. It comes back as a revision question on ' + 'the seventh day.');
+            setPicked(null);
+            setNote('Clue left for later. It comes back as a revision question on the seventh day.');
         }
     };
 
     const sourceClue = sourceFor ? clues.filter((c) => c.id === sourceFor)[0] : null;
     const low = remaining <= 60;
+    const bankLeft = activeTiles.filter((t) => !Object.keys(placed).some((k) => placed[k] === t.id));
+    const topicClass = 'dg-topic-' + active.topic.replace(/[^a-z_]/g, '');
 
     return (
-        <div className="dg-puzzle">
+        <div className={'dg-puzzle ' + topicClass}>
             <div className="dg-timerbar">
                 <div className="dg-timer" aria-live="polite">
                     <span className={'dg-time' + (low ? ' is-low' : '')}>{mmss(remaining)}</span>
@@ -301,7 +363,7 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
             <div className="dg-cluebar">
                 <div className="dg-cluetop">
                     <span className="dg-clueno">{active.number} {active.dir}</span>
-                    <span className="dg-cluetopic">{active.topic}</span>
+                    <span className="dg-cluetopic">{active.topic.replace('_', ' ')}</span>
                 </div>
                 {sourceClue ? (
                     <div className="dg-insource">
@@ -320,7 +382,7 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                     <p className="dg-cluetext">{active.clue} <span className="dg-len">({active.answer.length})</span></p>
                 )}
                 <div className="dg-clueactions" hidden={Boolean(sourceClue)}>
-                    <button type="button" className="dg-btn is-ghost" onClick={takeHint}>Reveal a letter</button>
+                    <button type="button" className="dg-btn is-ghost" onClick={takeHint}>Place a letter</button>
                     <button type="button" className="dg-btn is-ghost" onClick={showAnswer}>Show answer</button>
                     <button type="button" className="dg-btn is-ghost" onClick={skip}>Leave for later</button>
                 </div>
@@ -331,18 +393,24 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                     Array.from({ length: gridCols }).map((_col, c) => {
                         const key = cellKey(r, c);
                         const ids = cellClues[key] || [];
-                        const letter = letters[key] || '';
+                        const letter = letterOf[key] || '';
                         if (!ids.length) return <div key={key} className="dg-cell is-blank" />;
                         const isActiveCell = ids.indexOf(active.id) >= 0;
                         const isSolvedCell = ids.some((id) => solved[id]);
                         const isRevealedCell = !isSolvedCell && ids.some((id) => revealed[id]);
+                        const isDrop = Boolean(drag && drag.over === key);
                         const num = cellNumbers[key];
-                        const cls = 'dg-cell' + (isActiveCell ? ' is-in' : '') + (isSolvedCell ? ' is-solved' : '') + (isRevealedCell ? ' is-revealed' : '');
+                        const cls = 'dg-cell'
+                            + (isActiveCell ? ' is-in' : '')
+                            + (isSolvedCell ? ' is-solved' : '')
+                            + (isRevealedCell ? ' is-revealed' : '')
+                            + (isDrop ? ' is-drop' : '');
                         return (
                             <button
                                 key={key}
                                 type="button"
                                 className={cls}
+                                data-cell={key}
                                 onClick={() => pickCell(key)}
                                 aria-label={'Row ' + (r + 1) + ' column ' + (c + 1) + (letter ? ', ' + letter : ', empty')}
                             >
@@ -354,34 +422,46 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                 )}
             </div>
 
-            <input
-                ref={inputRef}
-                className="dg-hiddeninput"
-                aria-label="Type your answer"
-                autoCapitalize="characters"
-                autoCorrect="off"
-                autoComplete="off"
-                spellCheck={false}
-                value=""
-                onChange={(e) => {
-                    typeText(e.target.value || '');
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === 'Backspace') {
-                        e.preventDefault();
-                        backspace();
-                    }
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        const target = clues.filter((c) => !solved[c.id] && c.id !== active.id)[0];
-                        if (target) {
-                            accrue();
-                            setActiveId(target.id);
-                            setCursor(0);
-                        }
-                    }
-                }}
-            />
+            <div className="dg-bank">
+                <div className="dg-banktop">
+                    <span className="dg-banklabel">
+                        {active.number} {active.dir} &middot; {bankLeft.length} of {activeTiles.length} tiles left
+                    </span>
+                    <span className="dg-bankhint">Drag a tile, or tap a tile then a square.</span>
+                </div>
+                <div className="dg-tiles" role="group" aria-label="Letter tiles">
+                    {activeTiles.map((tile) => {
+                        const onBoard = Object.keys(placed).some((k) => placed[k] === tile.id);
+                        const dragging = Boolean(drag && drag.tileId === tile.id);
+                        return (
+                            <button
+                                key={tile.id}
+                                type="button"
+                                className={'dg-tile' + (picked === tile.id ? ' is-picked' : '') + (onBoard ? ' is-used' : '') + (dragging ? ' is-dragging' : '')}
+                                data-tile={tile.id}
+                                aria-pressed={picked === tile.id}
+                                onPointerDown={(e) => {
+                                    if (onBoard) return;
+                                    dragRef.current = { tileId: tile.id, moved: false };
+                                    setDrag({ tileId: tile.id, x: e.clientX, y: e.clientY, over: null });
+                                }}
+                                onClick={() => {
+                                    if (onBoard) return;
+                                    setPicked(picked === tile.id ? null : tile.id);
+                                }}
+                            >
+                                {tile.ch}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {drag ? (
+                <div className="dg-ghost" style={{ left: drag.x + 'px', top: drag.y + 'px' }} aria-hidden="true">
+                    {tileById[drag.tileId] ? tileById[drag.tileId].ch : ''}
+                </div>
+            ) : null}
 
             {note ? <p className="dg-note">{note}</p> : null}
             <div className="dg-cluelists">
@@ -391,11 +471,11 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                         <button
                             key={c.id}
                             type="button"
-                            className={'dg-cluerow' + (c.id === active.id ? ' is-on' : '') + (solved[c.id] ? ' is-done' : '')}
+                            className={'dg-cluerow dg-topic-' + c.topic.replace(/[^a-z_]/g, '') + (c.id === active.id ? ' is-on' : '') + (solved[c.id] ? ' is-done' : '')}
                             onClick={() => {
                                 accrue();
                                 setActiveId(c.id);
-                                setCursor(0);
+                                setPicked(null);
                                 openSource(c.id);
                             }}
                         >
@@ -410,11 +490,11 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                         <button
                             key={c.id}
                             type="button"
-                            className={'dg-cluerow' + (c.id === active.id ? ' is-on' : '') + (solved[c.id] ? ' is-done' : '')}
+                            className={'dg-cluerow dg-topic-' + c.topic.replace(/[^a-z_]/g, '') + (c.id === active.id ? ' is-on' : '') + (solved[c.id] ? ' is-done' : '')}
                             onClick={() => {
                                 accrue();
                                 setActiveId(c.id);
-                                setCursor(0);
+                                setPicked(null);
                                 openSource(c.id);
                             }}
                         >
