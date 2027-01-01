@@ -72,7 +72,8 @@ function tilesFor(clue: Clue): Tile[] {
     return tiles;
 }
 
-export function Puzzle(props: { seconds: number; onFinish: (session: Session) => void }) {
+export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; onFinish: (session: Session) => void }) {
+    const typing = props.inputMode === 'type';
     const [remaining, setRemaining] = React.useState(props.seconds);
     const [placed, setPlaced] = React.useState<Record<string, string>>({});
     const [activeId, setActiveId] = React.useState<string>(clues[0].id);
@@ -82,6 +83,9 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
     const [note, setNote] = React.useState<string>('');
     const [picked, setPicked] = React.useState<string | null>(null);
     const [drag, setDrag] = React.useState<{ tileId: string; x: number; y: number; over: string | null } | null>(null);
+    const [typed, setTyped] = React.useState<Record<string, string>>({});
+    const [cursor, setCursor] = React.useState(0);
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
 
     const acc = React.useRef<Record<string, Acc>>({});
     const events = React.useRef<LogEvent[]>([]);
@@ -115,6 +119,7 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
         const tile = tileById[placed[k]];
         if (tile) letterOf[k] = tile.ch;
     });
+    if (typing) Object.keys(typed).forEach((k) => { letterOf[k] = typed[k]; });
 
     const log = (event: LogEvent) => {
         events.current.push(event);
@@ -157,6 +162,10 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
     }, [props, revealed, solved]);
 
     React.useEffect(() => {
+        if (typing && inputRef.current) inputRef.current.focus();
+    }, [typing, activeId]);
+
+    React.useEffect(() => {
         if (sourceFor) return undefined;
         const id = window.setInterval(() => {
             setRemaining((r) => {
@@ -170,6 +179,60 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
         }, 1000);
         return () => window.clearInterval(id);
     }, [finish, sourceFor]);
+
+    const typeText = (raw: string) => {
+        const chars = raw.toUpperCase().replace(/[^A-Z]/g, '').split('');
+        if (!chars.length) return;
+        const cells = clueCells[active.id];
+        let idx = Math.min(cursor, cells.length - 1);
+        const next = { ...typed };
+        const a = acc.current[active.id];
+        let anyWrong = false;
+        chars.forEach((ch) => {
+            if (idx >= cells.length) return;
+            const key = cells[idx];
+            const expected = active.answer[idx];
+            const ok = ch === expected;
+            next[key] = ch;
+            a.letters += 1;
+            if (!ok) {
+                a.wrong += 1;
+                anyWrong = true;
+                log({ t: Date.now(), k: 'wrong', c: active.id, cell: key });
+            } else {
+                log({ t: Date.now(), k: 'letter', c: active.id, cell: key, ch, ok: true });
+            }
+            idx += 1;
+        });
+        setTyped(next);
+        setCursor(Math.min(idx, cells.length - 1));
+        setNote(anyWrong ? 'Not that letter at this square. Keep going.' : '');
+        const letters: Record<string, string> = {};
+        Object.keys(placedRef.current).forEach((k) => {
+            const t = tileById[placedRef.current[k]];
+            if (t) letters[k] = t.ch;
+        });
+        Object.keys(next).forEach((k) => { letters[k] = next[k]; });
+        completeIfDone(letters);
+    };
+
+    const backspace = () => {
+        const cells = clueCells[active.id];
+        const idx = Math.min(cursor, cells.length - 1);
+        const key = cells[idx];
+        const next = { ...typed };
+        if (next[key]) {
+            delete next[key];
+            setTyped(next);
+            log({ t: Date.now(), k: 'erase', c: active.id, cell: key });
+        } else if (idx > 0) {
+            const prevKey = cells[idx - 1];
+            delete next[prevKey];
+            setTyped(next);
+            setCursor(idx - 1);
+            log({ t: Date.now(), k: 'erase', c: active.id, cell: prevKey });
+        }
+    };
 
     const completeIfDone = (nextLetters: Record<string, string>) => {
         const cells = clueCells[active.id];
@@ -260,8 +323,13 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
     const pickCell = (key: string) => {
         const ids = cellClues[key] || [];
         if (!ids.length) return;
-        if (placed[key]) {
+        if (!typing && placed[key]) {
             removeTile(key);
+            return;
+        }
+        if (typing && ids.indexOf(active.id) >= 0) {
+            setCursor(clueCells[active.id].indexOf(key));
+            if (inputRef.current) inputRef.current.focus();
             return;
         }
         if (picked && ids.indexOf(active.id) >= 0) {
@@ -422,7 +490,42 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                 )}
             </div>
 
-            <div className="dg-bank">
+            {typing ? (
+                <div className="dg-bank">
+                    <div className="dg-banktop">
+                        <span className="dg-banklabel">Typing &middot; {active.number} {active.dir}</span>
+                        <span className="dg-bankhint">Type the answer. Backspace takes a letter back. Switch to tiles in Settings.</span>
+                    </div>
+                    <input
+                        ref={inputRef}
+                        className="dg-hiddeninput"
+                        aria-label="Type your answer"
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value=""
+                        onChange={(e) => { typeText(e.target.value || ''); }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Backspace') {
+                                e.preventDefault();
+                                backspace();
+                            }
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                const target = clues.filter((c) => !solved[c.id] && c.id !== active.id)[0];
+                                if (target) {
+                                    accrue();
+                                    setActiveId(target.id);
+                                    setCursor(0);
+                                }
+                            }
+                        }}
+                    />
+                </div>
+            ) : null}
+
+            {!typing ? <div className="dg-bank">
                 <div className="dg-banktop">
                     <span className="dg-banklabel">
                         {active.number} {active.dir} &middot; {bankLeft.length} of {activeTiles.length} tiles left
@@ -455,7 +558,7 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                         );
                     })}
                 </div>
-            </div>
+            </div> : null}
 
             {drag ? (
                 <div className="dg-ghost" style={{ left: drag.x + 'px', top: drag.y + 'px' }} aria-hidden="true">
