@@ -286,3 +286,137 @@ body { background: var(--dg-paper); }
 .dg-leadstory .dg-sourcehead { margin: 6px 0 4px; }
 .dg-paused { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dg-warn); margin-left: auto; }
 .dg-cluebar.is-source { border-color: #cfe3da; background: var(--dg-accent-soft); }
+
+/* ---------------------------------------------------------------
+   Colour layer: a warm, rich palette, one colour per topic.
+   No neon, no glow, no black-and-gold. Every topic colour is dark
+   enough to carry white text at 14px.
+   --------------------------------------------------------------- */
+:root {
+    --dg-ink: #241a12;
+    --dg-ink2: #4c3a2a;
+    --dg-muted: #7d6a58;
+    --dg-paper: #fbf3e6;
+    --dg-card: #fffdf7;
+    --dg-line: #e7d9c3;
+    --dg-accent: #a4401d;
+    --dg-accent-soft: #f7e3d7;
+    --dg-warn: #96500f;
+    --dg-warn-soft: #fbead6;
+    --dg-danger: #8f2b21;
+    --dg-good: #2c6b47;
+}
+
+/* Topic colours. Warm and saturated, never fluorescent. */
+.dg-topic-sports { --dg-topic: #a63c1b; --dg-topic-soft: #f8e0d5; }
+.dg-topic-entertainment { --dg-topic: #6f2450; --dg-topic-soft: #f6e1ec; }
+.dg-topic-current_affairs { --dg-topic: #1f4d6b; --dg-topic-soft: #dceaf2; }
+.dg-topic-economy { --dg-topic: #7a5410; --dg-topic-soft: #f7e9cd; }
+.dg-topic-science { --dg-topic: #2b5f4a; --dg-topic-soft: #dcefe4; }
+.dg-topic-politics { --dg-topic: #7a2a2a; --dg-topic-soft: #f6dede; }
+.dg-topic-world { --dg-topic: #3d3a78; --dg-topic-soft: #e3e2f4; }
+
+body { background: #fbf3e6; }
+
+.dg-app {
+    background:
+        radial-gradient(1200px 420px at 8% -10%, #fbe6d2 0%, rgba(251, 230, 210, 0) 62%),
+        radial-gradient(900px 380px at 96% 0%, #eee6f7 0%, rgba(238, 230, 247, 0) 58%),
+        var(--dg-paper);
+}
+
+.dg-head { background: var(--dg-card); border-bottom: 2px solid #e7d9c3; }
+.dg-monogram { background: linear-gradient(140deg, #a4401d 0%, #6f2450 100%); border-radius: 12px; }
+.dg-tabs { background: #fffaf0; }
+.dg-tab { color: var(--dg-ink2); }
+.dg-tab.is-on { background: var(--dg-ink); color: #fff7ea; }
+.dg-card { border: 1px solid var(--dg-line); box-shadow: 0 1px 0 rgba(120, 90, 60, 0.05); }
+
+.dg-btn.is-solid { background: var(--dg-accent); border-color: #8f3517; }
+.dg-chip { background: #fbf1e2; border-color: var(--dg-line); color: var(--dg-ink2); }
+.dg-chip.is-good { background: #dcefe4; border-color: #b6d8c5; color: #1f4d3b; }
+
+/* Clue card takes the topic colour down its left edge. */
+.dg-puzzle .dg-cluebar {
+    border-left: 5px solid var(--dg-topic, var(--dg-accent));
+    background: linear-gradient(180deg, var(--dg-topic-soft, #fbf1e2) 0%, var(--dg-card) 58%);
+}
+.dg-clueno { color: var(--dg-topic, var(--dg-accent)); font-weight: 700; }
+.dg-cluetopic {
+    color: var(--dg-topic, var(--dg-accent));
+    background: var(--dg-topic-soft, #fbf1e2);
+    border: 1px solid rgba(120, 90, 60, 0.18);
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+}
+.dg-badge { background: var(--dg-topic, var(--dg-accent)); }
+
+/* Grid */
+.dg-cell { background: #fffdf7; border-color: #dccdb6; border-radius: 6px; }
+.dg-cell.is-in { background: var(--dg-topic-soft, #f7e3d7); border-color: var(--dg-topic, var(--dg-accent)); box-shadow: inset 0 0 0 1px var(--dg-topic, var(--dg-accent)); }
+.dg-cell.is-solved { background: #e4f0e6; border-color: #9cc4a9; color: #1f4d3b; }
+.dg-cell.is-revealed { background: var(--dg-warn-soft); border-color: #ddb98c; color: #7a400c; }
+.dg-cell.is-drop { background: var(--dg-topic-soft, #f7e3d7); border-color: var(--dg-topic, var(--dg-accent)); border-style: dashed; }
+.dg-num { color: var(--dg-topic, var(--dg-muted)); }
+.dg-progress { background: #f2e6d3; }
+.dg-progressfill { background: var(--dg-topic, var(--dg-accent)); }
+
+/* Letter bank */
+.dg-bank {
+    margin: 12px 0 4px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--dg-line);
+    background: linear-gradient(180deg, #fffdf7 0%, var(--dg-topic-soft, #fbf1e2) 190%);
+}
+.dg-banktop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.dg-banklabel { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dg-topic, var(--dg-ink2)); }
+.dg-bankhint { font-size: 12px; color: var(--dg-muted); }
+.dg-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.dg-tile {
+    width: 42px; height: 46px;
+    border-radius: 10px;
+    border: 1px solid var(--dg-topic, var(--dg-accent));
+    background: var(--dg-topic, var(--dg-accent));
+    color: #fff8ee;
+    font: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    box-shadow: 0 2px 0 rgba(70, 40, 20, 0.22);
+    transition: transform 90ms ease;
+}
+.dg-tile.is-picked { transform: translateY(-3px); outline: 3px solid var(--dg-topic-soft, #f7e3d7); outline-offset: 1px; }
+.dg-tile.is-used { opacity: 0.28; cursor: default; box-shadow: none; }
+.dg-tile.is-dragging { opacity: 0.35; cursor: grabbing; }
+.dg-ghost {
+    position: fixed;
+    z-index: 60;
+    width: 42px; height: 46px;
+    margin-left: -21px; margin-top: -23px;
+    border-radius: 10px;
+    background: var(--dg-topic, var(--dg-accent));
+    color: #fff8ee;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700;
+    pointer-events: none;
+    box-shadow: 0 6px 14px rgba(70, 40, 20, 0.28);
+}
+
+/* Clue list rows carry their topic colour. */
+.dg-cluerow { border-left: 3px solid var(--dg-topic, transparent); padding-left: 8px; border-radius: 0 8px 8px 0; }
+.dg-cluerow.is-on { background: var(--dg-topic-soft, #f7e3d7); }
+.dg-cluerowno { color: var(--dg-topic, var(--dg-accent)); }
+.dg-cluerow.is-done { opacity: 0.55; }
+
+/* Dashboard bars take the topic colour. */
+.dg-barfill { background: var(--dg-topic, var(--dg-accent)); }
+.dg-bar { --dg-topic: var(--dg-accent); }
+.dg-kpi { background: linear-gradient(180deg, #fffdf7 0%, #fbf1e2 100%); border: 1px solid var(--dg-line); }
+.dg-weekbar { background: #e7d3b8; border-color: #d8bf9d; }
+.dg-stat { background: #fbf1e2; border: 1px solid var(--dg-line); }
