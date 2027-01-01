@@ -49,15 +49,53 @@ def clue_has_anchor(clue, answer, headline):
     return any(n.lower() in words for n in names)
 
 
-def build(date, engine_dir, difficulty, seed):
-    """Try seeds until the clue rule passes; return the first clean edition."""
-    last = None
-    for attempt in range(6):
-        edition = build_once(date, engine_dir, difficulty, "%s-%d" % (seed, attempt))
+def shape_of(grid):
+    """A grid's shape, with letters replaced by dots, so it compares to a template."""
+    return tuple("".join("#" if ch == "#" else "." for ch in row) for row in grid)
+
+
+def recent_patterns(out_dir, date, days=7):
+    """Grid shapes used in the last week, so a pattern never repeats inside one."""
+    seen = set()
+    day = datetime.date.fromisoformat(date)
+    for back in range(1, days + 1):
+        prev = (day - datetime.timedelta(days=back)).isoformat()
+        path = os.path.join(out_dir, prev + ".json")
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                grid = json.load(fh).get("grid")
+        except (OSError, ValueError):
+            continue
+        if grid:
+            seen.add(shape_of(grid))
+    return seen
+
+
+def build(date, engine_dir, difficulty, seed, avoid=None):
+    """Build the day's edition, on a shape the past week has not used.
+
+    The engine picks one of its 366 shapes at random, so a different seed gives
+    a different shape. Up to ten attempts are made: the first that both passes
+    the clue rule and avoids the week's shapes wins; failing that, the first
+    that passes the clue rule; failing that, the last edition built.
+    """
+    avoid = set(avoid or set())
+    clean_repeat, last = None, None
+    for attempt in range(10):
+        try:
+            edition = build_once(date, engine_dir, difficulty, "%s-%d" % (seed, attempt))
+        except Exception as error:  # the engine gives up on some days
+            last = last or {"date": date, "status": "rejected", "grid": [], "clues": [],
+                            "review": {"clueRule": False, "failed": [], "checker": [str(error)]}}
+            continue
         if edition["status"] == "pending":
-            return edition
+            if shape_of(edition["grid"]) not in avoid:
+                return edition
+            clean_repeat = clean_repeat or edition
         last = edition
-    return last
+    return clean_repeat or last
 
 
 def build_once(date, engine_dir, difficulty, seed):
@@ -134,7 +172,8 @@ def main():
     args = ap.parse_args()
 
     out = os.path.abspath(args.out)
-    edition = build(args.date, args.engine, args.difficulty, "edition-" + args.date)
+    edition = build(args.date, args.engine, args.difficulty, "edition-" + args.date,
+                    recent_patterns(os.path.abspath(args.out), args.date))
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, args.date + ".json")
     with open(path, "w", encoding="utf-8") as fh:
