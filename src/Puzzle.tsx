@@ -1,6 +1,6 @@
 import React from 'react';
 import { clues, Clue, edition, gridRows, gridCols } from './content';
-import { ClueResult, LogEvent, Session, mmss, todayISO } from './logic';
+import { cleanClueText, ClueResult, LogEvent, Session, mmss, todayISO } from './logic';
 
 type Acc = { seconds: number; letters: number; wrong: number; hints: number; sources: number };
 type Tile = { id: string; ch: string };
@@ -475,7 +475,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
                         </div>
                     </div>
                 ) : (
-                    <p className="dg-cluetext">{active.clue} <span className="dg-len">({active.answer.length})</span></p>
+                    <p className="dg-cluetext">{cleanClueText(active.clue)} <span className="dg-len">({active.answer.length})</span></p>
                 )}
                 <div className="dg-clueactions" hidden={Boolean(sourceClue)}>
                     <button type="button" className="dg-btn is-ghost" onClick={takeHint}>Place a letter</button>
@@ -611,7 +611,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
                             }}
                         >
                             <span className="dg-cluerowno">{c.number}</span>
-                            <span className="dg-cluerowtext">{c.clue}</span>
+                            <span className="dg-cluerowtext">{cleanClueText(c.clue)}</span>
                         </button>
                     ))}
                 </div>
@@ -630,7 +630,7 @@ export function Puzzle(props: { seconds: number; inputMode?: 'drag' | 'type'; on
                             }}
                         >
                             <span className="dg-cluerowno">{c.number}</span>
-                            <span className="dg-cluerowtext">{c.clue}</span>
+                            <span className="dg-cluerowtext">{cleanClueText(c.clue)}</span>
                         </button>
                     ))}
                 </div>
