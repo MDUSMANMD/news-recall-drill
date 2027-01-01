@@ -1,0 +1,198 @@
+{
+ "date": "2027-01-01",
+ "generatedAt": "2027-01-01T12:23:17+00:00",
+ "generator": "news-crossword-agents/mid",
+ "size": 9,
+ "grid": [
+  "####ASSAM",
+  "###M#I###",
+  "###ALLARI",
+  "###M#V#E#",
+  "S#HIMANTA",
+  "H##T###U#",
+  "I##H###R#",
+  "VIJAY##N#",
+  "A########"
+ ],
+ "clues": [
+  {
+   "id": "c1",
+   "number": 1,
+   "dir": "across",
+   "row": 0,
+   "col": 4,
+   "answer": "ASSAM",
+   "clue": "Current affairs: ___ to implement UCC in CM Himanta Biswa Sarma",
+   "topic": "current_affairs",
+   "fact": "Assam to implement UCC in 2027; CM Himanta Biswa Sarma confirms Presidential assent",
+   "question": "Fill the blank: Current affairs: ___ to implement UCC in CM Himanta Biswa Sarma",
+   "accept": [
+    "ASSAM"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Assam to implement UCC in 2027; CM Himanta Biswa Sarma confirms Presidential assent",
+    "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQVDNTX3dwVzBYNC1vUlA5VFVCU1lBWnlmR2wxVVBLSHhIXzZkT3pWa25nblZJQk1wcU91WHJPYjY2enBINjdfUDU4bDB2LTB1cmpwMTFhSkVydjhGalBXNmJIbE1lUDJIM0w2ZWFfN1JjYXRtYkNkX3FQSDcxUEFCdkJ3RUpkbEpLemc2WVp3TjhxSGYzRVNtR0FIYnNQMi1Sd3NjNnUyRkVGZDhTZ0ZEQ1dsdGJ0bGQ3UXRZbV9rcWpORk85TVpIQ0g3dmI5d3JKdE92SHZKVjhmeFE?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c2",
+   "number": 2,
+   "dir": "down",
+   "row": 0,
+   "col": 5,
+   "answer": "SILVA",
+   "clue": "Sport: Sri Lanka Cricket CEO resigns De ___ also managed Sri",
+   "topic": "sports",
+   "fact": "Sri Lanka Cricket CEO resigns | De Silva also managed Sri Lanka\u2019s Under-19 team | Inshorts",
+   "question": "Fill the blank: Sport: Sri Lanka Cricket CEO resigns De ___ also managed Sri",
+   "accept": [
+    "SILVA"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Sri Lanka Cricket CEO resigns | De Silva also managed Sri Lanka\u2019s Under-19 team | Inshorts",
+    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5fc1NaRWxQS3J0UVRmc1lqNkhHWkZBRy16V25sbTlWelIxV21Day1sa0I2N25DZHZ2N2U4YlhVRjNsc3lNa0ZXa0FTVGtaT3F4dDdPaDBJT004TkRCa0dfSk5jbHV4U0VIdnlZUW0zQjdCbHVWeURyZV9Ud2ZSaDTSAYQBQVVfeXFMTmd5bDFpUGRsbnhfcXZ1S09EN2FHUXBYQ0gzb1kxTHQzdGUyWVVERHZWaDgwcUFaYmJYM1hwYkZZa2RJWTB6ZnVCQVNURm9IOG4zaWgyaWZoZVNTeVZod21lVzF2NEFJeUtTWm9jb1VoU18yOGFsQ2ZMeEVkMDdEczBwY042?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c3",
+   "number": 3,
+   "dir": "down",
+   "row": 1,
+   "col": 3,
+   "answer": "MAMITHA",
+   "clue": "Entertainment: Irandu vaanam' Box Office Day ___ Baiju film hits crore worldwide ends first week",
+   "topic": "entertainment",
+   "fact": "'Irandu Vaanam' Box Office Day 7: Mamitha Baiju film hits \u20b991.50 crore worldwide, ends first week with highest single-day collection yet",
+   "question": "Fill the blank: Entertainment: Irandu vaanam' Box Office Day ___ Baiju film hits crore worldwide ends first week",
+   "accept": [
+    "MAMITHA"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "'Irandu Vaanam' Box Office Day 7: Mamitha Baiju film hits \u20b991.50 crore worldwide, ends first week with highest single-day collection yet",
+    "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPeXp0T1M2SUxmM2N6N3NkNVQ4R0JXMWl6bzR3LXpvNHZ2X1g1Z1ZhMkxZbmdab0Z1ZFJ5WFoxdW4tdHFJWXJCS3FBekg5S0VpZzJlRVV2eDBPZXdaYXVjOE1ud0xGbTAxa0hwUThfeTBRZkluR0lTRXpJajhfdlhQTVdKS19oVGJucnk4V3hGU2lHYTFYb3pQOGFIUVlEZE9i0gGmAUFVX3lxTFBYRU9nZm9WMnlmRnhlcWgtcW8zSTBYTE9xLVo5T1VTMi1yb0F3dmxXZGVfd2d6VlhWVXJCOWVuSEk3MXBLUDRBUjZDRWNGa000TThnWFJZNE1YVV8xN2lDVFNlUDd0bnBDaS1rbXN5Mk43WXpFalpYMzVRVXJuT2VuaU9fVUZlTTh4bGNpTjhvWkpfS3FnclNadzQtREVodUlxZEd4bEE?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c4",
+   "number": 4,
+   "dir": "across",
+   "row": 2,
+   "col": 3,
+   "answer": "ALLARI",
+   "clue": "Entertainment: ___ naresh vs kiran abbavaram box",
+   "topic": "entertainment",
+   "fact": "Allari Naresh vs Kiran Abbavaram \u2014 Box Office Comparison",
+   "question": "Fill the blank: Entertainment: ___ naresh vs kiran abbavaram box",
+   "accept": [
+    "ALLARI"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Allari Naresh vs Kiran Abbavaram \u2014 Box Office Comparison",
+    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1jRkR1ZGVuLVVDM2xZeGIzT0pSNTkyTUs2RnI4NkFJS1NyX0ZPUU9UWDlKdDFXNzVFMnlpZGttWlo2ZXhBQ1dPT3VRNWsxU3ZHbkRGTWJoOWhYd1paS0YwOERlR0k5NE5JODF3cEZEcmVBQQ?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c5",
+   "number": 5,
+   "dir": "down",
+   "row": 2,
+   "col": 7,
+   "answer": "RETURN",
+   "clue": "Sport: Team india qualifies for olympics in historic cricket ___",
+   "topic": "sports",
+   "fact": "Team India Qualifies for 2028 Olympics in Historic Cricket Return",
+   "question": "Fill the blank: Sport: Team india qualifies for olympics in historic cricket ___",
+   "accept": [
+    "RETURN"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Team India Qualifies for 2028 Olympics in Historic Cricket Return",
+    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQQkYxRGs2SzM4Q2VzVkswLXB4amNreUVrTWUwd1pqWWJJakJFR2RVQnRJRFBTRmRBTjJhME03aEo5M3dhUXNHbzctZmhnSkgtV0Rod0xZcmc0dG4zR2tNWDRBY0tpUU5GSEdEbVQxclFhQ3dFY1dSc1hSaEhBbzkxY0JuRWZrMDBjNW44d0stenNUM0Jy?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c6",
+   "number": 6,
+   "dir": "down",
+   "row": 4,
+   "col": 0,
+   "answer": "SHIVA",
+   "clue": "Entertainment: Irumudi director ___ Nirvana opens up on Dhanush's praise He told me the film",
+   "topic": "entertainment",
+   "fact": "Irumudi director Shiva Nirvana opens up on Dhanush's praise: 'He told me the film should be a case study'",
+   "question": "Fill the blank: Entertainment: Irumudi director ___ Nirvana opens up on Dhanush's praise He told me the film",
+   "accept": [
+    "SHIVA"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Irumudi director Shiva Nirvana opens up on Dhanush's praise: 'He told me the film should be a case study'",
+    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOUHI1Y292bzRHV1dhdnBaelVmQnhTYXI1M05ob2hZT0hiRWVPVWZsOUsxTlJBYlp4RVVsNVVMM19uNkJrdHF6Z2lJXzVLdE9mVWZPUVNjWGg1emR1NHBRZXVvbEVsbmNHSjJ0RGhNdUFMcUlrQnRXR3I3WlItVlUtMXo5UWt5MHJCbGtIdmJmYU13cV9hVXRTZG5DdG1mRHZSaUoxbllFQW5RUHl1Q05reHNFUHlhX2dQNERKaWU3dGlpTnpoVlliZVZid3ZwWjlXMms2UXcxX1FRNGJybUwzMi15MnN6azQ0U0lj0gH4AUFVX3lxTE9vOExaYUJmU1hjN2NCQXE1Ym1mcEowNmJzNDhoWDMxcW5FXzF5M0s1M2tqTEpGYURnMjEwTzhxODZRWmdKMDZBbFI2QjZtQnl3bDczTGFwNmRwNV9zcVVBM2hvVmotR1ZnMGRnRDRjTkZ2TEdwbkRVUDg1ZkVzU1diSllUR0h1Y21kLVZGenNrcVZQdWpvb3RNQjBxSEMxSkJ2Zl9kbWxMMmF6M3VPMVQ0MkIyWTFQVkVsclNoWWowZ1VyM2ctTkh2anNEMllhMTNVdmdmODZBYWRXb1FaNnpXc0IwYTloVzRuQmlPcWxTZXpvc0R6R1dW?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c7",
+   "number": 7,
+   "dir": "across",
+   "row": 4,
+   "col": 2,
+   "answer": "HIMANTA",
+   "clue": "Current affairs: Assam to implement UCC in CM ___ Biswa Sarma",
+   "topic": "current_affairs",
+   "fact": "Assam to implement UCC in 2027; CM Himanta Biswa Sarma confirms Presidential assent",
+   "question": "Fill the blank: Current affairs: Assam to implement UCC in CM ___ Biswa Sarma",
+   "accept": [
+    "HIMANTA"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "Assam to implement UCC in 2027; CM Himanta Biswa Sarma confirms Presidential assent",
+    "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQVDNTX3dwVzBYNC1vUlA5VFVCU1lBWnlmR2wxVVBLSHhIXzZkT3pWa25nblZJQk1wcU91WHJPYjY2enBINjdfUDU4bDB2LTB1cmpwMTFhSkVydjhGalBXNmJIbE1lUDJIM0w2ZWFfN1JjYXRtYkNkX3FQSDcxUEFCdkJ3RUpkbEpLemc2WVp3TjhxSGYzRVNtR0FIYnNQMi1Sd3NjNnUyRkVGZDhTZ0ZEQ1dsdGJ0bGQ3UXRZbV9rcWpORk85TVpIQ0g3dmI5d3JKdE92SHZKVjhmeFE?oc=5",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c8",
+   "number": 8,
+   "dir": "across",
+   "row": 7,
+   "col": 0,
+   "answer": "VIJAY",
+   "clue": "Sport: VHT QF MUM vs UP Match Prediction Who will win today\u2019s ___ Hazare Trophy match",
+   "topic": "sports",
+   "fact": "VHT 2026-27: QF2, MUM vs UP Match Prediction \u2013 Who will win today\u2019s Vijay Hazare Trophy match between Mumbai vs Uttar Pradesh?",
+   "question": "Fill the blank: Sport: VHT QF MUM vs UP Match Prediction Who will win today\u2019s ___ Hazare Trophy match",
+   "accept": [
+    "VIJAY"
+   ],
+   "source": {
+    "outlet": "Google News",
+    "headline": "VHT 2026-27: QF2, MUM vs UP Match Prediction \u2013 Who will win today\u2019s Vijay Hazare Trophy match between Mumbai vs Uttar Pradesh?",
+    "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOa2k0WUdqQW1sUEdHV1gwVm81LW45a3cxNjB2VFdpMXQzblBPeUo5ekRLWEpqUVlBQy1WVXZiajV3UC1KcDAwZTZaV0tvUldOMjBPN1V3SXIxWnpoVmFEQWlINS1vMDFUeGg4ZV9wREpzdVdkMjYxY1V4SHd3TUd3SHNINVNMb3Q3RG93VXdPY18tZ2JiMy16SU9rU3d6WEVMazFfbnNBREJicDFGMllGYzFCbWlOazR5MFUtc3pWQk5SRHZQbWZtbW1SVTAta2JaVDduV0RjSFZiS2tKQ1V3SFRBY2gyTEstUFh1djFHU0c0ZzhlelYzT0gxVHdyS3c0RWhaNjhR0gGOAkFVX3lxTFBNeEdEYlRVY3YxajlHc1NlS2F4NEFlbHdQZ1Y2dzNuc0Fkelg0WFRodkRzQkV4UkdhcTBSVlNMdUN4Zld2aElYNXkwTDZIX3lKMHJkVUVickpWTlNoUDV0QURsb0o1Z25SbGRLbENnSkJsYURSMUdteEtpWF9pay1zQlIzWndLTE5mb3Jyc242SVZtS3VVMjltcTh5UDEzdF9VZ053WW42SjB0bFUwUWE2NTM0SjZJdDQ1TWtzay1FbTFOVmEtS3dpZkg4bUpVRU1CeWRrOEZjajJNWmxLUENCazhmOV9zU29iZTdZOGI1ek1od1RDdE40Ql9VdnZISG9VSjd1VkxhbFdBaTVWZw?oc=5",
+    "date": "1 Jan 2027"
+   }
+  }
+ ],
+ "status": "approved",
+ "review": {
+  "clueRule": true,
+  "failed": [],
+  "checker": []
+ },
+ "approval": {
+  "by": "academic head (demo)",
+  "hash": "0f7b5511993a",
+  "at": "2027-01-01T12:23:17+00:00"
+ }
+}
