@@ -16,31 +16,40 @@ function cellsOf(clue: Clue): string[] {
     return out;
 }
 
-const clueCells: Record<string, string[]> = {};
-clues.forEach((c) => {
-    clueCells[c.id] = cellsOf(c);
-});
-
-const cellClues: Record<string, string[]> = {};
-clues.forEach((c) => {
-    clueCells[c.id].forEach((k) => {
-        cellClues[k] = cellClues[k] || [];
-        if (cellClues[k].indexOf(c.id) === -1) cellClues[k].push(c.id);
+function buildClueCells() {
+    const map: Record<string, string[]> = {};
+    clues.forEach((c) => {
+        map[c.id] = cellsOf(c);
     });
-});
+    return map;
+}
 
-const cellNumbers: Record<string, number> = {};
-const seenNumbers: Record<string, boolean> = {};
-clues
-    .slice()
-    .sort((a, b) => (a.row - b.row) || (a.col - b.col))
-    .forEach((c) => {
-        const k = cellKey(c.row, c.col);
-        if (!seenNumbers[k]) {
-            seenNumbers[k] = true;
-            cellNumbers[k] = c.number;
-        }
+function buildCellClues(cells: Record<string, string[]>) {
+    const map: Record<string, string[]> = {};
+    clues.forEach((c) => {
+        cells[c.id].forEach((k) => {
+            map[k] = map[k] || [];
+            if (map[k].indexOf(c.id) === -1) map[k].push(c.id);
+        });
     });
+    return map;
+}
+
+function buildCellNumbers() {
+    const map: Record<string, number> = {};
+    const seen: Record<string, boolean> = {};
+    clues
+        .slice()
+        .sort((a, b) => (a.row - b.row) || (a.col - b.col))
+        .forEach((c) => {
+            const k = cellKey(c.row, c.col);
+            if (!seen[k]) {
+                seen[k] = true;
+                map[k] = c.number;
+            }
+        });
+    return map;
+}
 
 function emptyAcc(): Acc {
     return { seconds: 0, letters: 0, wrong: 0, hints: 0, sources: 0 };
@@ -72,7 +81,11 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
     activeRef.current = activeId;
     lettersRef.current = letters;
 
-    const active = clues.filter((c) => c.id === activeId)[0];
+    const clueCells = React.useMemo(buildClueCells, [clues.length, clues[0] ? clues[0].id : '']);
+    const cellClues = React.useMemo(() => buildCellClues(clueCells), [clueCells]);
+    const cellNumbers = React.useMemo(buildCellNumbers, [clues.length, clues[0] ? clues[0].id : '']);
+
+    const active = clues.filter((c) => c.id === activeId)[0] || clues[0];
     const solvedCount = Object.keys(solved).filter((k) => solved[k]).length;
 
     const log = (event: LogEvent) => {
