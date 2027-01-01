@@ -1,5 +1,5 @@
 import React from 'react';
-import { clues, edition, editionState, institute, sampleBatch, sampleHistory } from './content';
+import { Clue, clues, edition, editionState, institute, sampleBatch, sampleHistory } from './content';
 import { Puzzle } from './Puzzle';
 import {
     addDays, adviceLines, aggregatePayload, checkAnswer, CheckResult, clueById, contentHash, dayLabel, daysBetween, defaultFaculty, defaultSettings,
@@ -196,7 +196,7 @@ export function App() {
                     playing ? (
                         <Puzzle seconds={edition.seconds} onFinish={finishSession} />
                     ) : last ? (
-                        <ResultScreen session={last} share={share} onShare={(v) => setSettings({ ...settings, share: v })} onRecord={() => setView('record')} onReplay={() => { setLast(null); setPlaying(true); }} />
+                        <ResultScreen session={last} history={history} share={share} onShare={(v) => setSettings({ ...settings, share: v })} onRecord={() => setView('record')} onRevision={() => setView('revision')} onReplay={() => { setLast(null); setPlaying(true); }} />
                     ) : todaySession ? (
                         <div className="dg-card">
                             <h1 className="dg-h1">You played today&rsquo;s edition</h1>
@@ -488,25 +488,62 @@ export function App() {
     );
 }
 
-function ResultScreen(props: { session: Session; share: boolean; onShare: (v: boolean) => void; onRecord: () => void; onReplay: () => void }) {
+function ResultScreen(props: { session: Session; history: Session[]; share: boolean; onShare: (v: boolean) => void; onRecord: () => void; onRevision: () => void; onReplay: () => void }) {
     const { session } = props;
-    const topics = topicStats([session]);
     const missed = session.results.filter((r) => !r.solved);
-    const best = topics.slice().sort((a, b) => b.rate - a.rate)[0];
-    const worst = topics.slice().sort((a, b) => a.rate - b.rate)[0];
+    const solvedClues = session.results
+        .filter((r) => r.solved)
+        .map((r) => clueById(r.clueId))
+        .filter(Boolean);
+    const learned = solvedClues[0] || null;
+    const played = props.history.length ? props.history : [session];
+    const queue = revisionQueue(played);
+    const dueItem = queue.due[0] || queue.upcoming[0] || null;
+    const run = streak(played);
+    const hints = session.results.reduce((n, r) => n + r.hints, 0);
     return (
         <div className="dg-stack">
             <div className="dg-card">
                 <div className="dg-eyebrow">{edition.label} &middot; done</div>
                 <h1 className="dg-big">{session.solved} of {session.total}</h1>
-                <p className="dg-lede">solved in {mmss(session.seconds)}. {missed.length ? missed.length + ' clue' + (missed.length === 1 ? '' : 's') + ' come back on ' + dayLabel(addDays(session.date, 7)) + '.' : 'A clean sweep.'}</p>
-                <div className="dg-resultgrid">
-                    {best ? <div className="dg-stat"><span className="dg-statlabel">Strongest</span><span className="dg-statvalue">{best.topic}</span><span className="dg-muted">{pct(best.rate)}</span></div> : null}
-                    {worst ? <div className="dg-stat"><span className="dg-statlabel">Weakest</span><span className="dg-statvalue">{worst.topic}</span><span className="dg-muted">{pct(worst.rate)}</span></div> : null}
-                    <div className="dg-stat"><span className="dg-statlabel">Hints used</span><span className="dg-statvalue">{session.results.reduce((n, r) => n + r.hints, 0)}</span></div>
-                </div>
+                <p className="dg-lede">in {mmss(session.seconds)}.</p>
+
+                {learned ? (
+                    <div className="dg-leadstory">
+                        <span className="dg-badge">One thing you learned</span>
+                        <p className="dg-sourcehead">{learned.source.headline}</p>
+                        <p className="dg-fine">
+                            {learned.source.outlet} &middot; {dayLabel(learned.source.date || session.date)}
+                        </p>
+                    </div>
+                ) : null}
+
+                <dl className="dg-facts">
+                    <div>
+                        <dt>Revise first</dt>
+                        <dd>
+                            {dueItem
+                                ? (dueItem.dueOn <= todayISO() ? 'Due now: ' : 'From ' + dayLabel(dueItem.dueOn) + ': ') +
+                                  clueRef(dueItem.clue) + ' \u2014 ' + dueItem.clue.topic
+                                : 'Nothing in the queue. Every clue came back right.'}
+                        </dd>
+                    </div>
+                    <div><dt>Streak</dt><dd>{run === 1 ? 'Day one.' : run + ' days in a row.'}</dd></div>
+                    <div>
+                        <dt>Next</dt>
+                        <dd>
+                            Tomorrow&rsquo;s edition at midnight.
+                            {missed.length
+                                ? ' Day-7 check on ' + dayLabel(addDays(session.date, 7)) + ', all eight facts again.'
+                                : ''}
+                        </dd>
+                    </div>
+                    {hints ? <div><dt>Hints</dt><dd>{hints} used today.</dd></div> : null}
+                </dl>
+
                 <div className="dg-actions">
-                    <button type="button" className="dg-btn is-solid" onClick={props.onRecord}>See my record</button>
+                    {dueItem ? <button type="button" className="dg-btn is-solid" onClick={props.onRevision}>Open my revision</button> : null}
+                    <button type="button" className={'dg-btn ' + (dueItem ? 'is-ghost' : 'is-solid')} onClick={props.onRecord}>See my record</button>
                     <button type="button" className="dg-btn is-ghost" onClick={props.onReplay}>Play again</button>
                 </div>
             </div>
@@ -526,6 +563,10 @@ function ResultScreen(props: { session: Session; share: boolean; onShare: (v: bo
             </div>
         </div>
     );
+}
+
+function clueRef(clue: Clue): string {
+    return clue.number + ' ' + clue.dir + ' \u00b7 ' + clue.answer;
 }
 
 
