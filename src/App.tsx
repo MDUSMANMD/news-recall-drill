@@ -205,7 +205,7 @@ export function App() {
                                 {' '}&middot; {mode.clues} clues &middot; {mode.line}
                             </p>
                             <Puzzle
-                                seconds={edition.seconds}
+                                seconds={mode.seconds}
                                 inputMode={settings.inputMode === 'type' ? 'type' : 'drag'}
                                 level={levelOf(progress.xp)}
                                 count={mode.clues}
@@ -596,7 +596,7 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
                     {session.solved === session.total ? 'All eight. Nice.' : session.solved >= 5 ? 'Most of the grid.' : 'That was a hard one.'}
                 </h1>
                 <p className="dg-lede">
-                    You used {mmss(session.seconds)} of the {Math.round(edition.seconds / 60)}:00, {run === 1 ? 'day one' : run + ' days in a row'}, level {level}.
+                    You used {mmss(session.seconds)} of the {Math.round(modeFor(session.date).seconds / 60)}:00, {run === 1 ? 'day one' : run + ' days in a row'}, level {level}.
                 </p>
 
                 {learned ? (
