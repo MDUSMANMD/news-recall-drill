@@ -6,12 +6,13 @@ import {
     FacultyState, mmss, pct, retention, revisionQueue, Session, Settings, shuffleFor, streak, todayISO, topicStats,
 } from './logic';
 import { useStored } from './kit';
+import { defaultProgress, levelOf, modeFor, Progress, shareCard, unlockFor } from './game';
 
 type View = 'today' | 'revision' | 'record' | 'settings' | 'faculty' | 'owner' | 'privacy' | 'about';
 
 const TABS: { id: View; label: string }[] = [
     { id: 'today', label: 'Today' },
-    { id: 'revision', label: 'Revision, 7 days later' },
+    { id: 'revision', label: 'Seven days later' },
     { id: 'record', label: 'My record' },
     { id: 'settings', label: 'Settings' },
 ];
@@ -71,6 +72,8 @@ function buildSampleSessions(): Session[] {
 
 export function App() {
     const [settings, setSettings, savedSettings] = useStored<Settings>('dg.settings.v1', defaultSettings());
+    const [progress, setProgress] = useStored<Progress>('dg.progress.v1', defaultProgress());
+    const mode = modeFor(todayISO());
     const [history, setHistory, savedHistory] = useStored<Session[]>('dg.history.v1', []);
     // The site opens on the grid. No intro to click through, no tab to find.
     const [playing, setPlaying] = React.useState<boolean>(editionState === 'today' && !history.some((s) => s.date === todayISO()));
@@ -104,6 +107,7 @@ export function App() {
     const rejectedCount = clues.filter((c) => faculty.status[c.id] === 'rejected').length;
 
     const finishSession = (session: Session) => {
+        setProgress({ ...progress, xp: progress.xp + session.solved * 10 + (session.solved === session.total ? 40 : 0) });
         setLast(session);
         setPlaying(false);
         setHistory([session].concat(history.filter((s) => s.date !== session.date)));
@@ -197,10 +201,20 @@ export function App() {
                     playing ? (
                         <div className="dg-playing">
                             <p className="dg-playline">
-                                Edition of {edition.date ? new Date(edition.date + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'today'}
-                                {' '}&middot; {clues.length} clues &middot; {Math.round(edition.seconds / 60)}:00 on the clock
+                                {mode.label} &middot; edition of {edition.date ? new Date(edition.date + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'today'}
+                                {' '}&middot; {mode.clues} clues &middot; {mode.line}
                             </p>
-                            <Puzzle seconds={edition.seconds} inputMode={settings.inputMode === 'type' ? 'type' : 'drag'} onFinish={finishSession} />
+                            <Puzzle
+                                seconds={edition.seconds}
+                                inputMode={settings.inputMode === 'type' ? 'type' : 'drag'}
+                                level={levelOf(progress.xp)}
+                                count={mode.clues}
+                                modeLabel={mode.label}
+                                xp={progress.xp}
+                                muted={progress.muted}
+                                streakDays={streak(history.length ? history : [{ ...({} as Session), date: todayISO() }])}
+                                onFinish={finishSession}
+                            />
                         </div>
                     ) : last ? (
                         <ResultScreen session={last} history={history} share={share} onShare={(v) => setSettings({ ...settings, share: v })} onRecord={() => setView('record')} onRevision={() => setView('revision')} onReplay={() => { setLast(null); setPlaying(true); }} />
@@ -212,7 +226,7 @@ export function App() {
                                 Tomorrow&rsquo;s edition opens at midnight.
                             </p>
                             <div className="dg-actions">
-                                <button type="button" className="dg-btn is-solid" onClick={() => setView('revision')}>Go to revision</button>
+                                <button type="button" className="dg-btn is-solid" onClick={() => setView('revision')}>See what comes back</button>
                                 <button type="button" className="dg-btn is-ghost" onClick={() => setView('record')}>See my record</button>
                             </div>
                         </div>
@@ -267,7 +281,7 @@ export function App() {
                         <div className="dg-card">
                             <h1 className="dg-h1">Sharing</h1>
                             <p className="dg-lede">
-                                Your history stays on this device. Turning this on adds your scores to the batch totals
+                                Your history stays on this device. Turning this on adds your results to the batch totals
                                 and lets your institute see the summary below. It is off until you switch it on.
                             </p>
                             <label className="dg-switch">
@@ -280,7 +294,7 @@ export function App() {
                                     <strong>Share my progress with my institute</strong>
                                     <span className="dg-switchhint">
                                         You get your rank in the batch, your weak topics on the institute dashboard, and your
-                                        seven-day revision queue synced to a new device. Switch it off and the batch total stops
+                                        seven-day memory list synced to a new device. Switch it off and the batch total stops
                                         counting you.
                                     </span>
                                 </span>
@@ -321,6 +335,21 @@ export function App() {
                                     </span>
                                 </label>
                             </div>
+                        </div>
+
+                        <div className="dg-card">
+                            <h2 className="dg-h2">Sound</h2>
+                            <label className="dg-switch">
+                                <input
+                                    type="checkbox"
+                                    checked={!progress.muted}
+                                    onChange={(e) => setProgress({ ...progress, muted: !e.target.checked })}
+                                />
+                                <span>
+                                    <strong>{progress.muted ? 'Sound off' : 'Sound on'}</strong>
+                                    <span className="dg-switchhint">A small snap when a letter lands, a chime when a word or the grid completes.</span>
+                                </span>
+                            </label>
                         </div>
 
                         <div className="dg-card">
@@ -472,7 +501,7 @@ export function App() {
                             <div className="dg-card">
                                 <h2 className="dg-h2">Stays on this device</h2>
                                 <ul className="dg-plain">
-                                    <li>Every correct letter typed, with a timestamp</li>
+                                    <li>Every letter you place, with a timestamp</li>
                                     <li>Seconds spent on each clue</li>
                                     <li>How many letters were wrong on each word, never which ones</li>
                                     <li>Hints taken and answers revealed</li>
@@ -518,7 +547,7 @@ export function App() {
                         <div className="dg-card">
                             <h1 className="dg-h1">What is real, what is stubbed</h1>
                             <dl className="dg-facts">
-                                <div><dt>Real, working</dt><dd>Grid, timer, clue selection, letter entry, hints, reveals, source line after a solve, event log, device record, advice, seven-day revision queue, faculty approve/reject with publish lock, owner dashboard with CSV.</dd></div>
+                                <div><dt>Real, working</dt><dd>Grid, timer, clue selection, letter entry, hints, reveals, source line after a solve, event log, device record, advice, seven-day memory list, faculty approve/reject with publish lock, owner dashboard with CSV.</dd></div>
                                 <div><dt>Sample data</dt><dd>The eight clues and their source lines, the batch totals, and the six days of history behind the revision queue. Each is labelled in the app.</dd></div>
                                 <div><dt>Not built</dt><dd>Server, accounts, institute onboarding, clue generation from a live feed, payments. The demo stores everything in this browser.</dd></div>
                                 <div><dt>Deliberately absent</dt><dd>Badges, levels, section picking. They made the buyer read the product as a toy.</dd></div>
@@ -549,13 +578,26 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
     const queue = revisionQueue(played);
     const dueItem = queue.due[0] || queue.upcoming[0] || null;
     const run = streak(played);
+    const level = played.filter((s) => s.solved === s.total).length + 1;
+    const [copied, setCopied] = React.useState(false);
+    const card = shareCard({
+        date: session.date,
+        mode: modeFor(session.date).label,
+        landed: session.results.map((r) => r.solved),
+        seconds: session.seconds,
+        streak: run,
+    });
     const hints = session.results.reduce((n, r) => n + r.hints, 0);
     return (
         <div className="dg-stack">
             <div className="dg-card">
-                <div className="dg-eyebrow">{edition.label} &middot; done</div>
-                <h1 className="dg-big">{session.solved} of {session.total}</h1>
-                <p className="dg-lede">in {mmss(session.seconds)}.</p>
+                <div className="dg-eyebrow">{edition.label} &middot; round over</div>
+                <h1 className="dg-big">
+                    {session.solved === session.total ? 'All eight. Nice.' : session.solved >= 5 ? 'Most of the grid.' : 'That was a hard one.'}
+                </h1>
+                <p className="dg-lede">
+                    You used {mmss(session.seconds)} of the {Math.round(edition.seconds / 60)}:00, {run === 1 ? 'day one' : run + ' days in a row'}, level {level}.
+                </p>
 
                 {learned ? (
                     <div className="dg-leadstory">
@@ -569,7 +611,7 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
 
                 <dl className="dg-facts">
                     <div>
-                        <dt>Revise first</dt>
+                        <dt>Remember next</dt>
                         <dd>
                             {dueItem
                                 ? (dueItem.dueOn <= todayISO() ? 'Due now: ' : 'From ' + dayLabel(dueItem.dueOn) + ': ') +
@@ -591,7 +633,21 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
                 </dl>
 
                 <div className="dg-actions">
-                    {dueItem ? <button type="button" className="dg-btn is-solid" onClick={props.onRevision}>Open my revision</button> : null}
+                    <button
+                        type="button"
+                        className="dg-btn is-solid"
+                        onClick={() => {
+                            try {
+                                navigator.clipboard.writeText(card);
+                                setCopied(true);
+                            } catch (e) {
+                                setCopied(false);
+                            }
+                        }}
+                    >
+                        {copied ? 'Copied. Paste it anywhere.' : 'Copy my result'}
+                    </button>
+                    {dueItem ? <button type="button" className="dg-btn is-ghost" onClick={props.onRevision}>See what comes back</button> : null}
                     <button type="button" className={'dg-btn ' + (dueItem ? 'is-ghost' : 'is-solid')} onClick={props.onRecord}>See my record</button>
                     <button type="button" className="dg-btn is-ghost" onClick={props.onReplay}>Play again</button>
                 </div>
@@ -599,7 +655,7 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
             <div className="dg-card">
                 <h2 className="dg-h2">Share my progress with my institute</h2>
                 <p className="dg-lede">
-                    Off by default. On, your scores join the batch totals and your weak topics show on the institute dashboard.
+                    Off by default. On, your results join the batch totals and your weak topics show on the institute dashboard.
                     Your letter-by-letter history never leaves this device either way.
                 </p>
                 <label className="dg-switch">
@@ -642,7 +698,7 @@ function RevisionScreen(props: {
         return (
             <div className="dg-stack">
                 <div className="dg-card">
-                    <h1 className="dg-h1">Revision, seven days later</h1>
+                    <h1 className="dg-h1">Seven days later</h1>
                     <p className="dg-lede">
                         Seven days after an edition, the check asks all eight facts again, unaided and shuffled, before that
                         day&rsquo;s grid. Asking only the facts a student missed would flatter the number, so it asks all eight.
@@ -660,7 +716,7 @@ function RevisionScreen(props: {
             <div className="dg-stack">
                 <div className="dg-card">
                     <div className="dg-eyebrow">Checked {dayLabel(stored.checkedOn)} &middot; edition of {dayLabel(target.date)}</div>
-                    <h1 className="dg-h1">Retention: {result.recalled} of {result.total}</h1>
+                    <h1 className="dg-h1">You still remembered {result.recalled} of {result.total}</h1>
                     <p className="dg-lede">
                         {pct(result.rate)} of the eight facts came back unaided, seven days later.
                         Of the {result.solvedSplit.total} facts solved on the day, {result.solvedSplit.recalled} came back;
@@ -672,12 +728,12 @@ function RevisionScreen(props: {
                     </div>
                 </div>
                 <div className="dg-card">
-                    <h2 className="dg-h2">Fact by fact</h2>
+                    <h2 className="dg-h2">One by one</h2>
                     {result.rows.map((row) => (
                         <div className="dg-q" key={row.clue.id}>
                             <div className="dg-qtop">
                                 <Chip>{row.clue.topic}</Chip>
-                                <span className={row.recalled ? 'dg-chip is-good' : 'dg-chip is-warn'}>{row.recalled ? 'Recalled' : 'Not recalled'}</span>
+                                <span className={row.recalled ? 'dg-chip is-good' : 'dg-chip'}>{row.recalled ? 'Still remembered' : 'Showed me'}</span>
                                 <span className="dg-muted">on the day: {row.solvedOnDay ? 'solved' : 'missed'}</span>
                             </div>
                             <p className="dg-qtext">{cleanClueText(row.clue.clue)}</p>
@@ -693,10 +749,10 @@ function RevisionScreen(props: {
         <div className="dg-stack">
             <div className="dg-card">
                 <div className="dg-eyebrow">Edition of {dayLabel(target.date)} &middot; seven days on</div>
-                <h1 className="dg-h1">Revision, seven days later</h1>
+                <h1 className="dg-h1">Seven days later</h1>
                 <p className="dg-lede">
-                    All eight facts from that edition, shuffled, no grid and no hints. Answer what you can; blanks count as not
-                    recalled. This is the number the institute reports, so it is the honest one.
+                    Eight things you solved seven days ago, shuffled, no grid, no timer. Answer what comes back. If it does not,
+                    the answer appears and nothing else changes.
                 </p>
             </div>
             <div className="dg-card">
