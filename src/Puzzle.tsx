@@ -72,6 +72,20 @@ const TOPIC_LETTERS: Record<string, string> = {
 // The bank: one tile per letter of the answer, plus two or three decoys drawn
 // from the same topic, so the bank is a choice and not an anagram. Shuffled the
 // same way every time that clue is opened.
+const WHY: Record<string, string> = {
+    current_affairs: 'Prelims asks who decided what, and this is that decision in one line.',
+    sports: 'Prelims asks about appointments, records and who runs which body, not the score.',
+    entertainment: 'Culture questions in Prelims turn on names and titles, which is what this was.',
+    economy: 'Prelims asks which body sets what, and this is the body and the call.',
+    science: 'Prelims asks the name of the thing and who announced it.',
+    politics: 'Prelims asks which party, which house and which post, which is what this gives you.',
+    world: 'Prelims asks which country and which forum, and this is both.',
+};
+
+function whyLine(topic: string): string {
+    return 'Why it matters for Prelims: ' + (WHY[topic] || 'Prelims asks for the name, the body and the decision, and this is all three.');
+}
+
 function tilesFor(clue: Clue, topicLetters: string): Tile[] {
     const tiles = clue.answer.split('').map((ch, i) => ({ id: clue.id + ':' + i, ch }));
     const decoyCount = clue.answer.length >= 6 ? 3 : 2;
@@ -515,7 +529,7 @@ export function Puzzle(props: {
                     <div className="dg-progressfill" style={{ width: Math.round((solvedCount / clues.length) * 100) + '%' }} />
                 </div>
                 <div className="dg-count">
-                    <span className="dg-streak" title="Days in a row. Miss today and it goes back to one.">&#9679; {props.streakDays || 1}-day streak</span>
+                    <span className="dg-streak" title="Days you played this week. No streak to lose.">&#9679; {props.streakDays || 1} day{(props.streakDays || 1) === 1 ? '' : 's'} played this week</span>
                     <span className="dg-level">Level {props.level || 1}</span>
                 </div>
             </div>
@@ -533,6 +547,7 @@ export function Puzzle(props: {
                             <span className="dg-paused">Clock paused</span>
                         </div>
                         <p className="dg-sourcehead">{sourceClue.source.headline}</p>
+                        <p className="dg-why">{whyLine(sourceClue.topic)}</p>
                         <div className="dg-clueactions">
                             {sourceClue.source.url ? <a className="dg-btn is-ghost" href={sourceClue.source.url} target="_blank" rel="noreferrer">Read the story</a> : null}
                             <button type="button" className="dg-btn is-solid" onClick={() => { setSourceFor(null); setNote(''); }}>Next clue</button>
@@ -559,44 +574,6 @@ export function Puzzle(props: {
                     <button type="button" className="dg-btn is-ghost" onClick={skip}>Leave for later</button>
                 </div>
             </div>
-
-            {props.revision ? (
-                <div className="dg-revision">
-                    <span className="dg-banklabel">Back from {props.revision.from}</span>
-                    <p className="dg-revisionq">{props.revision.clue}</p>
-                    {revisionResult === '' ? (
-                        <div className="dg-qrow">
-                            <input
-                                className="dg-input"
-                                value={revisionAnswer}
-                                placeholder="What was it?"
-                                onChange={(e) => setRevisionAnswer(e.target.value)}
-                            />
-                            <button
-                                type="button"
-                                className="dg-btn is-solid"
-                                onClick={() => {
-                                    const given = revisionAnswer.trim().toUpperCase().replace(/[^A-Z]/g, '');
-                                    const want = props.revision!.answer.toUpperCase().replace(/[^A-Z]/g, '');
-                                    const right = given.length > 0 && given === want;
-                                    setRevisionResult(right ? 'right' : 'shown');
-                                    if (right) {
-                                        setXp((x) => x + 15);
-                                        setGain('+15 XP \u00b7 it stuck');
-                                        window.setTimeout(() => setGain(''), 1600);
-                                    }
-                                }}
-                            >
-                                Check
-                            </button>
-                        </div>
-                    ) : (
-                        <p className="dg-fine">
-                            {revisionResult === 'right' ? 'Right. That one stuck.' : 'It was ' + props.revision.answer + '. No harm done.'}
-                        </p>
-                    )}
-                </div>
-            ) : null}
 
             <div className="dg-grid" style={{ gridTemplateColumns: 'repeat(' + gridCols + ', 1fr)' }} role="grid" aria-label="Today's crossword grid">
                 {Array.from({ length: gridRows }).map((_row, r) =>
@@ -673,7 +650,7 @@ export function Puzzle(props: {
                     <span className="dg-banklabel">
                         {active.number} {active.dir} &middot; {active.answer.length} letters + {activeTiles.length - active.answer.length} extra &middot; {bankLeft.length} tiles left
                     </span>
-                    <span className="dg-bankhint">Drag a tile, or tap a tile then a square.</span>
+                    <span className="dg-bankhint">Tap a tile and it lands in the next square. Drag it if you want another.</span>
                 </div>
                 <div className="dg-tiles" role="group" aria-label="Letter tiles">
                     {activeTiles.map((tile) => {
@@ -693,6 +670,13 @@ export function Puzzle(props: {
                                 }}
                                 onClick={() => {
                                     if (onBoard) return;
+                                    // one tap lands it: the next empty square of the active clue
+                                    const cells = clueCells[active.id];
+                                    const target = cells.filter((k) => !placed[k])[0];
+                                    if (target) {
+                                        placeTile(tile.id, target);
+                                        return;
+                                    }
                                     setPicked(picked === tile.id ? null : tile.id);
                                 }}
                             >
