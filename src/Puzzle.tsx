@@ -483,10 +483,10 @@ export function Puzzle(props: {
             <div className="dg-modebar">
                 <span className="dg-modelabel">{props.modeLabel || 'Classic grid'}</span>
                 <span className="dg-combo">{combo > 1 ? '⚡ combo x' + combo : combo === 1 ? '⚡ combo x1' : 'Solve two in a row for a combo'}</span>
-                <span className="dg-xpbar" aria-label="Progress to the next unlock">
+                <span className="dg-xpbar" aria-label="Progress to the next level">
                     <span className="dg-xpfill" style={{ width: xpToNext(xp).pct + '%' }} />
                 </span>
-                <span className="dg-xptext">{xpToNext(xp).into}/{xpToNext(xp).need} to the next unlock</span>
+                <span className="dg-xptext">{xpToNext(xp).into}/{xpToNext(xp).need} to level {Math.floor(xp / 120) + 2}</span>
             </div>
 
             <div className="dg-timerbar">
