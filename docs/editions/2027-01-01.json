@@ -1,137 +1,224 @@
 {
-  "date": "2027-01-01",
-  "generatedAt": "2027-01-01T14:17:08+00:00",
-  "generator": "editor pass + build_grid (five answers fixed by the editor)",
-  "size": 9,
-  "grid": [
-    "SRILANKA#",
-    "H###R####",
-    "A###S####",
-    "M###E##M#",
-    "I###N##A#",
-    "##DRAGON#",
-    "####L##J#",
-    "#######U#",
-    "#########"
-  ],
-  "clues": [
-    {
-      "id": "c1",
-      "number": 1,
-      "dir": "across",
-      "row": 0,
-      "col": 0,
-      "answer": "SRILANKA",
-      "clue": "Which board appointed a former player, Edirimanne, as its acting chief executive?",
-      "topic": "sports",
-      "fact": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
-      "question": "Which board appointed a former player, Edirimanne, as its acting chief executive?",
-      "accept": [
-        "SRILANKA"
-      ],
-      "source": {
-        "outlet": "Google News",
-        "headline": "Former player Edirimanne appointed Acting CEO of Sri Lanka Cricket",
-        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPSmp1NDVBZjBlaGRFeHVoTldMclEwRUZPTldlYjVBNDd1YXJDN1NTNHhsMlhMT1d3NDd6bTcxY3hWaVpzUjktYjZHNVRxZlN6TTBRWFBMWnpHY2tsTmpUX3ZkemdzUVUxbHZqNlo3VENqWk9rWTRfc0xLaWNxYW5Sa29IaUVTcHZCWXVpVzVJNWNSX2R1TjU3bG4tV01mUXQ2Vlpta19aREwtVW10VTdhSV9EdEpITENTVlRr0gHCAUFVX3lxTFBzVXU4MHQ0MU84ZHZtd2p1VWRBOUxrV0JhbXhqNVFnYU0ydFBkOFViSzNfZ3QwYzh2UDIwa0xZOENZMzJkLUwwQm5YLWVTYnhtd21YUmY2R0x0SkEzWjE3RE9VYzdBc05seGtEYURGX0ZTV0FpSkxLQlA5TjJLY2N6aEVMLTZBU0FwTFkyc3o3OGVBLXRRZnp2T3d6d0hqVjhtUXFGdWZNTGNxQTFKTnhEWVlmeXhNaldBa2NkNUhfX05R?oc=5",
-        "date": "1 Jan 2027"
-      }
-    },
-    {
-      "id": "c2",
-      "number": 1,
-      "dir": "down",
-      "row": 0,
-      "col": 0,
-      "answer": "SHAMI",
-      "clue": "Which India fast bowler said he was never made 'anyone's godfather' while hitting out at politics in Indian cricket?",
-      "topic": "sports",
-      "fact": "'Never made anyone Godfather': Mohammed Shami slams politics in Indian cricket, cites Rohit...",
-      "question": "Which India fast bowler said he was never made 'anyone's godfather' while hitting out at politics in Indian cricket?",
-      "accept": [
-        "SHAMI"
-      ],
-      "source": {
-        "outlet": "Google News",
-        "headline": "'Never made anyone Godfather': Mohammed Shami slams politics in Indian cricket, cites Rohit...",
-        "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxORmdtamRVeWl2M3p6ZG5mNWJtVkNYdVU2RENhcWJfVnh1clM0akY0WW96MFJTb2tvTjFXSDlzT29YdTlFZHBZSmdhazVPdE5NN3BoZ00yTXNHQW1xN29zUmZiUHhvb3Z5WV92enJGYzBqYWhKRHF1c3BmVnBDLTMyRE10MjA5X1BTVGttVTZnWmdQXzBia1RFXzVuVm1WU20zV2ZkelFkd2VlVThVVU83SW1KckVrYW8xcEdZVnRJNkVxNDMxb3V0bGFRWTk2cGkyVUFKZHdiVjNrc3VaZktrNVBsam1fY0NCRFJycTZQZC1mNnB4VnY2TEpfQ0VhYlhURF9VNzdQNGXSAY4CQVVfeXFMTWxZdnNINnpuQnBlam1mRGZBNWFNSTV0N1lYdmdtcmFKWGRGWndURmI5YV91M2pvS1dKMXRBY2czUzZTNUk3UmZfNzBGdTZ2MlAxX1AxU2tWeF9pSjBGTHFCWFRnOXdVWXZaaU4zbFcyUDRyM0tobVJGNnc2ZnNtZU1JX1hOUnVxeGRsZkFyWlRzYzFxa200Tk9XbEhBeDZmRlRQbHczV3UxUTlfRXY0ajFzN285NkFHeGdwNVo4LUE0MTBIUEhKd2tuN1hBVldPVjlYS2FSUXhCekRDVHhRN2RJOGJ2by1FMUl5aFFRWGlsdEhnUldqVThuY0d2Y3hvemk4NW9zb0pDVUhaZGxn?oc=5",
-        "date": "1 Jan 2027"
-      }
-    },
-    {
-      "id": "c3",
-      "number": 2,
-      "dir": "down",
-      "row": 0,
-      "col": 4,
-      "answer": "ARSENAL",
-      "clue": "Which club was told by RB Leipzig to wait until the summer window for Antonio Nusa?",
-      "topic": "sports",
-      "fact": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
-      "question": "Which club was told by RB Leipzig to wait until the summer window for Antonio Nusa?",
-      "accept": [
-        "ARSENAL"
-      ],
-      "source": {
-        "outlet": "Google News",
-        "headline": "Arsenal encouraged by RB Leipzig to wait until summer transfer window for Antonio Nusa - Paper Talk | Football News",
-        "url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQV0VJTktKVFA4eG8wM1JrY3VLRUNEbFNZZllSUEl1aXBDUkI1ZjRUcXFHcElnRDZIa1pqc0RYQXNYOHpIbTZPSGpXMFNhcE1ELXBpNm1CR3RUY1RRRXg2V3JqT3dTcEhUWEE2U2pWaC1JZ1AxaXZPbzl3V2lsR0dJaGtwNlQ2bDBsQ0d1N01ScWRMZGkzWW5sMWFpeW5iSEg3SnYya1FHU1VLVHVGcThhOXcxSXhmcVRUMk5uSFhZM3hmZ3Itd1dWSWdncjNsVkM5NzdfaExTVk1KelhmdGFBR2N0MFFmazA3dGVETGduTEpGajA?oc=5",
-        "date": "1 Jan 2027"
-      },
-      "easy": true
-    },
-    {
-      "id": "c4",
-      "number": 3,
-      "dir": "down",
-      "row": 3,
-      "col": 7,
-      "answer": "MANJU",
-      "clue": "Whose first look did Rahul Sadasivan unveil alongside Prithviraj Sukumaran for the film Odiyan?",
-      "topic": "entertainment",
-      "fact": "‘Odiyan’: First look of Rahul Sadasivan’s film with Prithviraj Sukumaran and Manju Warrier out",
-      "question": "Whose first look did Rahul Sadasivan unveil alongside Prithviraj Sukumaran for the film Odiyan?",
-      "accept": [
-        "MANJU"
-      ],
-      "source": {
-        "outlet": "Google News",
-        "headline": "‘Odiyan’: First look of Rahul Sadasivan’s film with Prithviraj Sukumaran and Manju Warrier out",
-        "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOd0RpeDROaFRiQ1B3b19mSEkyVC1TekpEcWVhWXdJckJJODNfNTY1bXdGSGZ6OEJJMU1yUS13UUVLaTVTWWlPSTRiUEFxMnJUNFI1ZjlHUHN4b3QtU0piQjd4S2hUVVNWelB5cXF0S2lBVHhSRkpKN2RRWFE0NmdIUUFTUjlTdkdTWEJjQW9rYUJDQm9IY3pjeHNGSVdWNS1DaFVCRFdXQXNWQVZvRXJYcGxSWmJ4SkM3VWhuNC1YQjQzZ0NRVTJsQnVaSWVTeXVRMkFVSmg5NzRSNExaZ290Y29FMGFidWFraVFj0gHyAUFVX3lxTFByTTdrTmt1N3AtUkRma2ozenZ2TVZHbExTR20tRHgzb2ZQYllvdWVURndDS3RKNUNUVHdHRWJ1LWs3d1htUF9PVk5EX05SdHBGemtUMlB2THZwcmhuZmRXcEZfWDlhV1RzYUplY3pYOVMwd2ZwWi04dzM1X2lQUUNPQUk2emhxd1RKdDdHTWFSbE5zbnZIWE1UYVVrV3dXdmxfSGd6b2QzSU9vNklZVzlmQ1lVb2pYZWd0VEdIUWVSdjFGakJfdUpRMHV1Yjc2Ql94X2Z6dGVQa0oyOFZ4VFE5cDdvZTBQWGRfcDBMRXZGMWJB?oc=5",
-        "date": "1 Jan 2027"
-      }
-    },
-    {
-      "id": "c5",
-      "number": 4,
-      "dir": "across",
-      "row": 5,
-      "col": 2,
-      "answer": "DRAGON",
-      "clue": "What is the title of the Jr NTR film whose new poster shows him blood-stained and in sunglasses?",
-      "topic": "entertainment",
-      "fact": "Jr NTR's 'Dragon's new poster released: Actor seen with blood-stained face and sunglasses; film to release ...",
-      "question": "What is the title of the Jr NTR film whose new poster shows him blood-stained and in sunglasses?",
-      "accept": [
-        "DRAGON"
-      ],
-      "source": {
-        "outlet": "Google News",
-        "headline": "Jr NTR's 'Dragon's new poster released: Actor seen with blood-stained face and sunglasses; film to release ...",
-        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQd2FsdkVzdlAwa1dLQWgzUGZMX0tGdDVPWnJwS1JMNlktS1NCSXF3UTVqblkyYkgwTFZtZkR4Y2pPam0yYk92djZXYTQtXzhGaWxNaThyU2JuamhETXRKdXR4ZmRqdUdPLXN4SXFfclZZb3h4aU5UYnhZSXJUSE9EdmZxYktnVndRT2tsX3ZTMXdfdms1bGU4ZjYtSFA4WWN4V1Nvd2hzMEtRZUnSAbABQVVfeXFMUC1EZjl1bDlOUHg0UjBRc1pOanRpSld6ZDEwdEtNYmVidXRSbXRZcG1hOXFySWs4YXpVRjI2ckEwUVdSU1NZYldBQ0dVdkd5S2xYMkpXMms3X1VIcXFMREdGUVRPMUxyMGlySG1tQWtjN01aWTFmejlDWFVrdkFjTFJPUTRPYTlzWGM4ME1TaHRHb3lJTS1SMFFJc1kzTTNiOFhua3NfVjZ1Ym00Q3BtWFg?oc=5",
-        "date": "1 Jan 2027"
-      }
-    }
-  ],
-  "status": "approved",
-  "review": {
-    "clueRule": true,
-    "failed": [],
-    "checker": [],
-    "kept": 5
+ "date": "2027-01-01",
+ "generatedAt": "2027-01-01T14:44:41+00:00",
+ "generator": "tools/build_edition.py (editor-authored clues)",
+ "size": 10,
+ "grid": [
+  "#CRPF#####",
+  "#O###P####",
+  "BANGLADESH",
+  "#L###R###A",
+  "#I#UPI###R",
+  "#N###K###Y",
+  "#D#ASSAM#A",
+  "#I###H###N",
+  "MAHANADI#A",
+  "##########"
+ ],
+ "clues": [
+  {
+   "id": "c1",
+   "number": 5,
+   "dir": "across",
+   "row": 4,
+   "col": 3,
+   "answer": "UPI",
+   "clue": "Which instant payment system did the Congress say American firms now dominate in India?",
+   "topic": "economy",
+   "syllabus": "economy: digital public infrastructure and who controls it",
+   "why": "Prelims asks about digital public infrastructure and who controls it. UPI is India's own payments rail, and the political fight over it is about digital sovereignty.",
+   "fact": "The Congress alleged that U.S. firms now dominate UPI and accused the government of not protecting India's digital sovereignty.",
+   "question": "Which instant payment system did the Congress say American firms now dominate in India?",
+   "accept": [
+    "UPI"
+   ],
+   "easy": true,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Government not serious about protecting India's digital sovereignty: Congress on dominance of U.S. firms in UPI",
+    "url": "https://www.thehindu.com/news/national/government-not-serious-about-protecting-indias-digital-sovereignty-congress-on-dominance-of-us-firms-in-upi/article71879986.ece",
+    "date": "1 Jan 2027"
+   }
   },
-  "approval": {
-    "by": "SANKALP faculty",
-    "hash": "e3a0dd83",
-    "at": "2027-01-01"
+  {
+   "id": "c2",
+   "number": 1,
+   "dir": "across",
+   "row": 0,
+   "col": 1,
+   "answer": "CRPF",
+   "clue": "Which central armed police force reported no operational deaths in 2026?",
+   "topic": "politics",
+   "syllabus": "polity: central armed police forces and internal security",
+   "why": "Prelims tests the central armed police forces and which ministry runs each. CRPF sits under the Ministry of Home Affairs, and internal security is a standing topic.",
+   "fact": "The CRPF recorded no operational fatalities in 2026, the last fatal casualty being in October 2025; accident and suicide figures were not released.",
+   "question": "Which central armed police force reported no operational deaths in 2026?",
+   "accept": [
+    "CRPF"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "CRPF records zero operational deaths in 2026; data on accidents, suicides not out yet",
+    "url": "https://www.thehindu.com/news/national/crpf-records-zero-operational-deaths-in-2026-data-on-accidents-suicides-not-out-yet/article71879748.ece",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c3",
+   "number": 6,
+   "dir": "across",
+   "row": 6,
+   "col": 3,
+   "answer": "ASSAM",
+   "clue": "Which State will implement a uniform civil code in 2027, after the President assented to its Bill?",
+   "topic": "politics",
+   "syllabus": "polity: Article 44, uniform civil code",
+   "why": "A uniform civil code is Article 44, a Directive Principle. A third State notifying one is the sort of fact Prelims asks directly.",
+   "fact": "President Droupadi Murmu assented to the Assam UCC Bill; the Chief Minister says it takes effect in 2027 once the rules are notified, making Assam the third State to implement one.",
+   "question": "Which State will implement a uniform civil code in 2027, after the President assented to its Bill?",
+   "accept": [
+    "ASSAM"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Will implement UCC in Assam in 2027 as President gives nod to legislation: Himanta",
+    "url": "https://www.thehindu.com/news/national/assam/will-implement-ucc-in-assam-in-2027-as-president-gives-nod-to-legislation-himanta/article71879466.ece",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c4",
+   "number": 4,
+   "dir": "down",
+   "row": 2,
+   "col": 9,
+   "answer": "HARYANA",
+   "clue": "Which State's Governor was removed from office with immediate effect on 1 January?",
+   "topic": "politics",
+   "syllabus": "polity: the office of Governor and its tenure",
+   "why": "The Governor's appointment, tenure and removal are recurring questions on constitutional posts and Centre-State relations.",
+   "fact": "The President directed that Ashim Kumar Ghosh, appointed in July 2025, cease to hold office as Haryana Governor with immediate effect; Punjab Governor Gulab Chand Kataria got additional charge.",
+   "question": "Which State's Governor was removed from office with immediate effect on 1 January?",
+   "accept": [
+    "HARYANA"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Haryana Governor Ashim Kumar Ghosh removed from office",
+    "url": "https://www.thehindu.com/news/national/haryana/gulab-chand-kataria-appointed-to-discharge-duties-of-haryana-governor/article71876057.ece",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c5",
+   "number": 7,
+   "dir": "across",
+   "row": 8,
+   "col": 0,
+   "answer": "MAHANADI",
+   "clue": "Which river's water dispute tribunal reserved its order after finishing its hearings?",
+   "topic": "politics",
+   "syllabus": "polity: inter-State river water disputes, Article 262",
+   "why": "Inter-State river water disputes run through Article 262 and the Inter-State River Water Disputes Act. The tribunal and its award get asked about directly.",
+   "fact": "The Mahanadi Water Disputes Tribunal finished hearing the Odisha-Chhattisgarh case and reserved its order, due January 6 before its tenure ends on January 13.",
+   "question": "Which river's water dispute tribunal reserved its order after finishing its hearings?",
+   "accept": [
+    "MAHANADI"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Mahanadi Water Disputes Tribunal completes hearing, reserves order",
+    "url": "https://www.thehindu.com/news/national/mahanadi-water-disputes-tribunal-completes-hearing-reserves-order/article71880098.ece",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c6",
+   "number": 2,
+   "dir": "down",
+   "row": 1,
+   "col": 5,
+   "answer": "PARIKSHA",
+   "clue": "Which Ministry of Education interaction with students opened registrations for its tenth edition, closing on 23 January?",
+   "topic": "current_affairs",
+   "syllabus": "schemes: Ministry of Education initiatives",
+   "why": "Ministry-wise schemes and initiatives are standard Prelims material. This is the Education Ministry's flagship student interaction.",
+   "fact": "The Ministry of Education opened registrations for the tenth Pariksha Pe Charcha, closing January 23, with participants picked through an online MCQ competition.",
+   "question": "Which Ministry of Education interaction with students opened registrations for its tenth edition, closing on 23 January?",
+   "accept": [
+    "PARIKSHA"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Registrations open for 10th edition of 'Pariksha Pe Charcha' 2027; deadline Jan 23",
+    "url": "https://www.thehindu.com/news/national/registrations-open-for-10th-edition-of-pariksha-pe-charcha-2027-deadline-jan-23/article71879824.ece",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c7",
+   "number": 3,
+   "dir": "across",
+   "row": 2,
+   "col": 0,
+   "answer": "BANGLADESH",
+   "clue": "Which neighbour's new Prime Minister called for a reset in ties with India after Sheikh Hasina tried to return?",
+   "topic": "world",
+   "syllabus": "international relations: India and its neighbourhood",
+   "why": "India's neighbourhood is a fixed Prelims theme. A reset with Dhaka after a change of government is exactly the kind of development asked about.",
+   "fact": "Bangladesh's Prime Minister Tarique Rahman called for a reset in ties with India after ousted premier Sheikh Hasina tried to return through the Benapole border crossing on December 28.",
+   "question": "Which neighbour's new Prime Minister called for a reset in ties with India after Sheikh Hasina tried to return?",
+   "accept": [
+    "BANGLADESH"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Bangladesh PM Tarique Rahman calls for reset in ties with India amid tensions over Sheikh Hasina's return",
+    "url": "https://www.thehindu.com/news/international/bangladesh-pm-tarique-rahman-calls-for-reset-in-ties-with-india-amid-tensions-over-sheikh-hasinas-return/article71880062.ece",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c8",
+   "number": 1,
+   "dir": "down",
+   "row": 0,
+   "col": 1,
+   "answer": "COALINDIA",
+   "clue": "Which state-owned miner reported a 9% rise in December output, to 82.2 million tonnes?",
+   "topic": "economy",
+   "syllabus": "economy: public sector output and energy security",
+   "why": "Public-sector output and energy security turn up in economy questions. Knowing which PSU produces what matters more than the number.",
+   "fact": "Coal India's December production rose about 9% year on year to 82.2 million tonnes, with power-sector supplies up 19% to 60.5 MT.",
+   "question": "Which state-owned miner reported a 9% rise in December output, to 82.2 million tonnes?",
+   "accept": [
+    "COALINDIA"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Coal India output rises 9% to 82.2 MT in December",
+    "url": "https://www.thehindu.com/business/Industry/coal-india-output-rises-9-to-822-mt-in-december/article71879737.ece",
+    "date": "1 Jan 2027"
+   }
   }
+ ],
+ "status": "approved",
+ "approval": {
+  "by": "SANKALP faculty",
+  "hash": "f3279a94",
+  "at": "2027-01-01"
+ },
+ "review": {
+  "clueRule": true,
+  "failed": [],
+  "checker": [],
+  "kept": 8
+ }
 }
