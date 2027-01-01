@@ -78,6 +78,28 @@ npm run build    # static output in dist/
 No backend, no environment variables, no external services. Everything is client-side and the browser
 is the only store.
 
+## How an edition is made
+
+```
+.github/workflows/edition.yml   daily at 06:00 IST (and on demand)
+tools/generate_edition.py       pulls that day's news, builds the puzzle, checks the clue rule
+tools/approve_edition.py        records a faculty approval with a content hash
+public/editions/<date>.json     the edition the site reads
+```
+
+The generator uses the crossword engine from `MDUSMANMD/news-crossword-agents` read-only, cloning
+it in the workflow. On top of the engine it enforces the rule this product needs:
+
+**No clue may be answerable from school general knowledge.** Every clue has to carry a name, a number
+or a place from that day's story. Answers that are news words but still answerable without reading
+anything (TEST, HAPPY, IDEAS) are filtered out of the word pool before the grid is filled, and a clue
+with no name or number in it fails the edition.
+
+An edition is written as `pending`. The site serves an edition only when its status is `approved` and
+the approval hash still matches the clues; if today's edition is missing or still pending, the page
+says so and shows the last approved edition with its date. A failed day never shows sample data as if
+it were today's.
+
 ## Hosting
 
 Static build, no backend. `npm run build` writes `dist/`, which is what GitHub Pages serves from
@@ -85,17 +107,19 @@ Static build, no backend. `npm run build` writes `dist/`, which is what GitHub P
 
 ## What is real and what is sample
 
-**Real:** the grid, timer, clue selection, letter entry, hints, reveals, the source card, the event
-log, the device record, the advice rules, the day-7 check and its retention maths, the faculty
-approve/reject lock with the content hash, the owner dashboard maths and its receipt floor, the CSV,
-the share toggle, the payload preview.
+**Real:** the daily pipeline and the edition of 1 January 2027 generated from that day's published
+stories; the grid, timer, clue selection, letter entry, hints, reveals, the source line that replaces
+the clue in place while the clock pauses, the event log, the device record, the advice rules, the
+day-7 check and its retention maths, the faculty approve/reject lock with the content hash, the owner
+dashboard maths and its receipt floor, the CSV, the share toggle, the payload preview.
 
 **Sample, and labelled as such in the app:** the eight clues and their source lines ("Sample feed"),
 the batch totals behind the dashboard, and the six-to-eight days of history behind the day-7 check
 (loaded by a button, never silently).
 
-**Not built:** server, accounts, institute onboarding, clue generation from a live feed, payments. The
-dashboard reads a stored sample batch instead of a database.
+**Not built:** server, accounts, institute onboarding, payments. The dashboard reads a stored sample
+batch instead of a database. The archive, the per-topic drill and a separate revision screen are not
+built yet.
 
 **Not for the pilot:** student accounts, named leaderboards, achievements, section picking, a level
 test, streaks, notifications, a mobile app, cross-device sync, payments, a token admin page, or any
@@ -116,9 +140,8 @@ src/style.css    all styling
 
 ## Next
 
-1. Cloudflare Pages deployment once the account or token exists, then the pilot URL.
-2. A real backend for the unnamed session summaries, plus the faculty feed that supplies each clue's
-   source line.
+1. Archive of past editions, a per-topic drill, and the revision queue as its own screen.
+2. A real backend for the unnamed session summaries.
 3. A 14-day pilot with one institute, instrumented from day one.
 4. Hashed answers: the build still ships clue answers in the bundle, so a source read hands over the
    grid. Hashing them stops a casual read, not a determined one, and it costs the student the "the
