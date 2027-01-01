@@ -6,7 +6,7 @@ import {
     FacultyState, mmss, pct, retention, revisionQueue, Session, Settings, shuffleFor, streak, todayISO, topicStats,
 } from './logic';
 import { useStored } from './kit';
-import { defaultProgress, levelOf, modeFor, Progress, shareCard } from './game';
+import { challengeFromUrl, challengeUrl, defaultProgress, levelOf, modeFor, Progress, shareCard } from './game';
 
 type View = 'today' | 'revision' | 'record' | 'settings' | 'faculty' | 'owner' | 'privacy' | 'about';
 
@@ -74,6 +74,7 @@ export function App() {
     const [settings, setSettings, savedSettings] = useStored<Settings>('dg.settings.v1', defaultSettings());
     const [progress, setProgress] = useStored<Progress>('dg.progress.v1', defaultProgress());
     const mode = modeFor(todayISO());
+    const beat = challengeFromUrl();
     const [history, setHistory, savedHistory] = useStored<Session[]>('dg.history.v1', []);
     // The site opens on the grid. No intro to click through, no tab to find.
     const [playing, setPlaying] = React.useState<boolean>(editionState === 'today' && !history.some((s) => s.date === todayISO()));
@@ -200,6 +201,11 @@ export function App() {
                 {view === 'today' ? (
                     playing ? (
                         <div className="dg-playing">
+                            {beat ? (
+                                <p className="dg-challenge">
+                                    A friend finished this edition in {Math.floor(beat / 60)}:{String(beat % 60).padStart(2, '0')}. Beat it.
+                                </p>
+                            ) : null}
                             <p className="dg-playline">
                                 {mode.label} &middot; edition of {edition.date ? new Date(edition.date + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'today'}
                                 {' '}&middot; {mode.clues} clues &middot; {mode.line}
@@ -212,6 +218,8 @@ export function App() {
                                 modeLabel={mode.label}
                                 xp={progress.xp}
                                 muted={progress.muted}
+                                bestCombo={progress.bestCombo || 0}
+                                revision={history.filter((s) => s.date < todayISO())[0]?.carry || null}
                                 streakDays={streak(history.length ? history : [{ ...({} as Session), date: todayISO() }])}
                                 onFinish={finishSession}
                             />
@@ -586,7 +594,7 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
         landed: session.results.map((r) => r.solved),
         seconds: session.seconds,
         streak: run,
-    });
+    }) + '\n' + challengeUrl(session.seconds);
     const hints = session.results.reduce((n, r) => n + r.hints, 0);
     return (
         <div className="dg-stack">
