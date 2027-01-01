@@ -786,7 +786,7 @@ function RecordScreen(props: {
             <div className="dg-card">
                 <h2 className="dg-h2">Weak topics</h2>
                 {props.topics.length ? props.topics.map((t) => (
-                    <div className="dg-bar" key={t.topic}>
+                    <div className={"dg-bar dg-topic-" + t.topic.replace(/[^a-z_]/g, "")} key={t.topic}>
                         <span className="dg-barlabel">{t.topic}</span>
                         <span className="dg-bartrack"><span className="dg-barfill" style={{ width: pct(t.rate) }} /></span>
                         <span className="dg-barvalue">{t.solved}/{t.attempted}</span>
@@ -885,7 +885,7 @@ function OwnerScreen(props: { share: boolean; session: Session | null; batchCode
                 <div className="dg-card">
                     <h2 className="dg-h2">Weakest topics</h2>
                     {topics.map((t) => (
-                        <div className="dg-bar" key={t.topic}>
+                        <div className={"dg-bar dg-topic-" + t.topic.replace(/[^a-z_]/g, "")} key={t.topic}>
                             <span className="dg-barlabel">{t.topic}</span>
                             <span className="dg-bartrack"><span className="dg-barfill" style={{ width: pct(t.rate) }} /></span>
                             <span className="dg-barvalue">{pct(t.rate)}</span>
