@@ -14,9 +14,14 @@ const MODES: Record<Mode, ModeConfig> = {
 // The day's mode rotates on a fixed cycle so the app is a different shape each
 // day. Every mode is built from the same live edition, never scripted content.
 export function modeFor(dateISO: string): ModeConfig {
-    const day = Math.floor(new Date((dateISO || '2027-01-01') + 'T12:00:00').getTime() / 86400000);
-    const order: Mode[] = ['classic', 'fast', 'classic', 'showdown', 'fast', 'classic', 'fast'];
-    return MODES[order[Math.abs(day) % order.length]];
+    // One scored format for the pilot: eight clues, four minutes, every day, so
+    // day-to-day numbers compare and the ritual holds. Fast five and showdown
+    // stay in the code as practice rounds, outside the scored edition.
+    return MODES.classic;
+}
+
+export function practiceMode(name: 'fast' | 'showdown'): ModeConfig {
+    return MODES[name];
 }
 
 export type Progress = { xp: number; muted: boolean; bestCombo?: number };
@@ -102,6 +107,8 @@ export function challengeFromUrl(): number | null {
 }
 
 export function challengeUrl(seconds: number): string {
+    // retired: a link that carries one student's time tells another student how
+    // fast someone else was, which the privacy line does not allow
     try {
         const url = new URL(window.location.href.split('?')[0]);
         url.searchParams.set('beat', String(seconds));
