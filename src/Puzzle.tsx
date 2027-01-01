@@ -129,6 +129,7 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
     }, [props, revealed, solved]);
 
     React.useEffect(() => {
+        if (sourceFor) return undefined;
         const id = window.setInterval(() => {
             setRemaining((r) => {
                 if (r <= 1) {
@@ -140,7 +141,7 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
             });
         }, 1000);
         return () => window.clearInterval(id);
-    }, [finish]);
+    }, [finish, sourceFor]);
 
     React.useEffect(() => {
         if (inputRef.current) inputRef.current.focus();
@@ -302,8 +303,23 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
                     <span className="dg-clueno">{active.number} {active.dir}</span>
                     <span className="dg-cluetopic">{active.topic}</span>
                 </div>
-                <p className="dg-cluetext">{active.clue} <span className="dg-len">({active.answer.length})</span></p>
-                <div className="dg-clueactions">
+                {sourceClue ? (
+                    <div className="dg-insource">
+                        <div className="dg-sourcetop">
+                            <span className="dg-badge">Source</span>
+                            <span className="dg-sourceoutlet">{sourceClue.source.outlet} &middot; {sourceClue.source.date}</span>
+                            <span className="dg-paused">Clock paused</span>
+                        </div>
+                        <p className="dg-sourcehead">{sourceClue.source.headline}</p>
+                        <div className="dg-clueactions">
+                            {sourceClue.source.url ? <a className="dg-btn is-ghost" href={sourceClue.source.url} target="_blank" rel="noreferrer">Read the story</a> : null}
+                            <button type="button" className="dg-btn is-solid" onClick={() => { setSourceFor(null); setNote(''); }}>Next clue</button>
+                        </div>
+                    </div>
+                ) : (
+                    <p className="dg-cluetext">{active.clue} <span className="dg-len">({active.answer.length})</span></p>
+                )}
+                <div className="dg-clueactions" hidden={Boolean(sourceClue)}>
                     <button type="button" className="dg-btn is-ghost" onClick={takeHint}>Reveal a letter</button>
                     <button type="button" className="dg-btn is-ghost" onClick={showAnswer}>Show answer</button>
                     <button type="button" className="dg-btn is-ghost" onClick={skip}>Leave for later</button>
@@ -368,18 +384,6 @@ export function Puzzle(props: { seconds: number; onFinish: (session: Session) =>
             />
 
             {note ? <p className="dg-note">{note}</p> : null}
-            {sourceClue ? (
-                <div className="dg-source">
-                    <div className="dg-sourcetop">
-                        <span className="dg-badge">Source</span>
-                        <span className="dg-sourceoutlet">{sourceClue.source.outlet} &middot; {sourceClue.source.date}</span>
-                    </div>
-                    <p className="dg-sourcehead">{sourceClue.source.headline}</p>
-                    <p className="dg-fact">{sourceClue.fact}</p>
-                    <p className="dg-sample">Demo edition: this source line is a sample written for the walkthrough. A live edition shows the headline the institute's feed published.</p>
-                </div>
-            ) : null}
-
             <div className="dg-cluelists">
                 <div>
                     <h3 className="dg-h3">Across</h3>
