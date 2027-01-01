@@ -2,11 +2,11 @@ import React from 'react';
 import { Clue, clues, edition, editionState, institute, sampleBatch, sampleHistory } from './content';
 import { Puzzle } from './Puzzle';
 import {
-    addDays, adviceLines, aggregatePayload, checkAnswer, CheckResult, cleanClueText, clueById, contentHash, dayLabel, daysBetween, defaultFaculty, defaultSettings,
+    addDays, adviceLines, aggregatePayload, checkAnswer, CheckResult, cleanClueText, clueById, clueGate, contentHash, dayLabel, daysBetween, defaultFaculty, defaultSettings,
     FacultyState, mmss, pct, retention, revisionQueue, Session, Settings, shuffleFor, streak, todayISO, topicStats,
 } from './logic';
 import { useStored } from './kit';
-import { challengeFromUrl, challengeUrl, defaultProgress, levelOf, modeFor, Progress, shareCard } from './game';
+import { defaultProgress, levelOf, modeFor, Progress, shareCard } from './game';
 
 type View = 'today' | 'revision' | 'record' | 'settings' | 'faculty' | 'owner' | 'privacy' | 'about';
 
@@ -73,8 +73,11 @@ function buildSampleSessions(): Session[] {
 export function App() {
     const [settings, setSettings, savedSettings] = useStored<Settings>('dg.settings.v1', defaultSettings());
     const [progress, setProgress] = useStored<Progress>('dg.progress.v1', defaultProgress());
+    const [edits, setEdits] = useStored<Record<string, string>>('dg.edits.v1', {});
+    const [drafts, setDrafts] = React.useState<Record<string, string>>({});
+    const [saveNote, setSaveNote] = React.useState<Record<string, string>>({});
     const mode = modeFor(todayISO());
-    const beat = challengeFromUrl();
+
     const [history, setHistory, savedHistory] = useStored<Session[]>('dg.history.v1', []);
     // The site opens on the grid. No intro to click through, no tab to find.
     const [playing, setPlaying] = React.useState<boolean>(editionState === 'today' && !history.some((s) => s.date === todayISO()));
@@ -87,6 +90,9 @@ export function App() {
     const [answers, setAnswers] = React.useState<Record<string, string>>({});
     const [checked, setChecked] = React.useState<Record<string, { right: boolean }>>({});
     const [staffOpen, setStaffOpen] = React.useState(false);
+    const [staffAuthed, setStaffAuthed] = React.useState(false);
+    const [staffCode, setStaffCode] = React.useState('');
+    const [staffError, setStaffError] = React.useState('');
 
     const seededOnce = React.useRef(false);
     React.useEffect(() => {
@@ -146,14 +152,46 @@ export function App() {
                     <button
                         type="button"
                         className="dg-btn is-ghost dg-staffbtn"
-                        onClick={() => setStaffOpen(!staffOpen)}
+                        onClick={() => { setStaffOpen(!staffOpen); setStaffError(''); }}
                         aria-expanded={staffOpen}
-                        title="For the institute, not for students"
+                        title="For institute staff. Needs the staff code."
                     >
-                        Institute screens
+                        {staffAuthed ? 'Institute screens' : 'Staff'}
                     </button>
                 </div>
-                {staffOpen ? (
+                {staffOpen && !staffAuthed ? (
+                    <div className="dg-staffmenu">
+                        <p className="dg-fine" style={{ padding: '4px 8px 8px' }}>
+                            Institute staff only. Enter the staff code to open the approval and batch screens.
+                        </p>
+                        <div className="dg-qrow" style={{ padding: '0 8px 8px' }}>
+                            <input
+                                className="dg-input"
+                                value={staffCode}
+                                placeholder="Staff code"
+                                onChange={(e) => setStaffCode(e.target.value.toUpperCase())}
+                                onKeyDown={(e) => {
+                                    if (e.key !== 'Enter') return;
+                                    if (staffCode === 'SANKALP-STAFF') { setStaffAuthed(true); setStaffError(''); }
+                                    else setStaffError('Not a staff code for this batch.');
+                                }}
+                            />
+                            <button
+                                type="button"
+                                className="dg-btn is-solid"
+                                onClick={() => {
+                                    if (staffCode === 'SANKALP-STAFF') { setStaffAuthed(true); setStaffError(''); }
+                                    else setStaffError('Not a staff code for this batch.');
+                                }}
+                            >
+                                Open
+                            </button>
+                        </div>
+                        {staffError ? <p className="dg-fine" style={{ padding: '0 8px 8px' }}>{staffError}</p> : null}
+                    </div>
+                ) : null}
+
+                {staffOpen && staffAuthed ? (
                     <div className="dg-staffmenu">
                         {STAFF.map((item) => (
                             <button
@@ -201,11 +239,6 @@ export function App() {
                 {view === 'today' ? (
                     playing ? (
                         <div className="dg-playing">
-                            {beat ? (
-                                <p className="dg-challenge">
-                                    A friend finished this edition in {Math.floor(beat / 60)}:{String(beat % 60).padStart(2, '0')}. Beat it.
-                                </p>
-                            ) : null}
                             <p className="dg-playline">
                                 {mode.label} &middot; edition of {edition.date ? new Date(edition.date + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'today'}
                                 {' '}&middot; {mode.clues} clues &middot; {mode.line}
@@ -453,7 +486,42 @@ export function App() {
                                                 <Chip>{clue.topic}</Chip>
                                                 <span className="dg-answer">Answer: {clue.answer}</span>
                                             </div>
-                                            <p className="dg-fclue">{clue.clue}</p>
+                                            <textarea
+                                                className="dg-fedit"
+                                                value={drafts[clue.id] !== undefined ? drafts[clue.id] : (edits[clue.id] !== undefined ? edits[clue.id] : clue.clue)}
+                                                onChange={(e) => setDrafts({ ...drafts, [clue.id]: e.target.value })}
+                                                rows={2}
+                                                aria-label={'Clue text for ' + clue.number + ' ' + clue.dir}
+                                            />
+                                            {(() => {
+                                                const text = drafts[clue.id] !== undefined ? drafts[clue.id] : (edits[clue.id] !== undefined ? edits[clue.id] : clue.clue);
+                                                const gate = clueGate(text, clue.answer);
+                                                return (
+                                                    <div className="dg-fgate">
+                                                        <span className={'dg-chip' + (gate.ok ? ' is-good' : ' is-warn')}>
+                                                            {gate.ok ? 'Passes the gate' : 'Fails: ' + gate.why}
+                                                        </span>
+                                                        <button
+                                                            type="button"
+                                                            className="dg-btn is-ghost"
+                                                            disabled={!gate.ok}
+                                                            onClick={() => {
+                                                                // saving a rewrite clears the approval for this
+                                                                // clue and for the edition, because the content moved
+                                                                clue.clue = text.trim();
+                                                                setEdits({ ...edits, [clue.id]: text.trim() });
+                                                                const nextStatus = { ...faculty.status };
+                                                                delete nextStatus[clue.id];
+                                                                setFaculty({ ...faculty, status: nextStatus, publishedAt: null });
+                                                                setSaveNote({ ...saveNote, [clue.id]: 'Saved. Approve it again for this version.' });
+                                                            }}
+                                                        >
+                                                            Save clue
+                                                        </button>
+                                                        {saveNote[clue.id] ? <span className="dg-fine">{saveNote[clue.id]}</span> : null}
+                                                    </div>
+                                                );
+                                            })()}
                                             <div className="dg-fsource">
                                                 <span className="dg-badge">Source</span>
                                                 <span className="dg-sourceoutlet">{clue.source.outlet} &middot; {clue.source.date}</span>
@@ -594,7 +662,7 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
         landed: session.results.map((r) => r.solved),
         seconds: session.seconds,
         streak: run,
-    }) + '\n' + challengeUrl(session.seconds);
+    });
     const hints = session.results.reduce((n, r) => n + r.hints, 0);
     return (
         <div className="dg-stack">
@@ -633,7 +701,7 @@ function ResultScreen(props: { session: Session; history: Session[]; share: bool
                         <dd>
                             Tomorrow&rsquo;s edition at midnight.
                             {missed.length
-                                ? ' Day-7 check on ' + dayLabel(addDays(session.date, 7)) + ', all eight facts again.'
+                                ? ' Day-7 check on ' + dayLabel(addDays(session.date, 7)) + ', all ' + session.total + ' facts again.'
                                 : ''}
                         </dd>
                     </div>
