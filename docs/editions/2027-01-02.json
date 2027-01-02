@@ -1,0 +1,225 @@
+{
+ "date": "2027-01-02",
+ "generatedAt": "2027-01-02T04:49:06+00:00",
+ "generator": "tools/build_edition.py (editor-authored clues)",
+ "size": 11,
+ "grid": [
+  "TELANGANA##",
+  "##O########",
+  "##K###V##M#",
+  "##ARUNACHAL",
+  "##Y###I##N#",
+  "##U#KASHMIR",
+  "##K#O#H##P#",
+  "##T#D#N##U#",
+  "NIA#A#A##R#",
+  "####G#W####",
+  "####U######"
+ ],
+ "clues": [
+  {
+   "id": "c1",
+   "number": 7,
+   "dir": "across",
+   "row": 8,
+   "col": 0,
+   "answer": "NIA",
+   "clue": "Which central probe agency arrested a key accused in the Manipur ethnic violence case from Odisha?",
+   "topic": "politics",
+   "syllabus": "polity: central probe agencies and their mandates",
+   "why": "Prelims asks which central agency handles which crime. The NIA takes terror and inter-State cases; the ED follows the money.",
+   "fact": "The NIA arrested Sinthuingaam Kamei, a key accused in the Manipur ethnic violence, in Nalco Nagar in Odisha's Angul district and took him on remand.",
+   "question": "Which central probe agency arrested a key accused in the Manipur ethnic violence case from Odisha?",
+   "accept": [
+    "NIA"
+   ],
+   "easy": true,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "NIA arrests key accused in Manipur ethnic violence from Odisha's Angul",
+    "url": "https://www.thehindu.com/news/national/nia-arrests-key-accused-in-manipur-ethnic-violence-from-odishas-angul/article71881455.ece",
+    "date": "2 Jan 2027"
+   }
+  },
+  {
+   "id": "c2",
+   "number": 6,
+   "dir": "down",
+   "row": 5,
+   "col": 4,
+   "answer": "KODAGU",
+   "clue": "Which Karnataka district raised its rural employment guarantee from 125 to 175 days to stem drought migration?",
+   "topic": "current_affairs",
+   "syllabus": "schemes: rural employment guarantee",
+   "why": "Rural employment guarantees and the State variations on them are standard scheme questions. The district is the fact Prelims would ask for.",
+   "fact": "Rural families in Kodagu get up to 175 days of work a year under the VB-G RAM G scheme, up from 125, with 375 kinds of work allowed and demand boxes at gram panchayats.",
+   "question": "Which Karnataka district raised its rural employment guarantee from 125 to 175 days to stem drought migration?",
+   "accept": [
+    "KODAGU"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Rural employment guarantee raised from 125 to 175 days amid drought in Karnataka",
+    "url": "https://www.thehindu.com/news/national/karnataka/rural-employment-guarantee-raised-from-125-to-175-days-amid-drought-in-kodagu-district-of-karnataka/article71881142.ece",
+    "date": "2 Jan 2027"
+   }
+  },
+  {
+   "id": "c3",
+   "number": 4,
+   "dir": "down",
+   "row": 2,
+   "col": 9,
+   "answer": "MANIPUR",
+   "clue": "Which State's ethnic violence case saw the NIA arrest a key accused in Odisha's Angul district?",
+   "topic": "politics",
+   "syllabus": "internal security: North-East",
+   "why": "Internal security in the North-East is a standing Prelims theme, and an arrest across State lines shows how a State case becomes a central one.",
+   "fact": "The accused, Sinthuingaam Kamei, was arrested in Angul, Odisha, in connection with the ethnic violence in Manipur and produced before a court before being taken on remand.",
+   "question": "Which State's ethnic violence case saw the NIA arrest a key accused in Odisha's Angul district?",
+   "accept": [
+    "MANIPUR"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "NIA arrests key accused in Manipur ethnic violence from Odisha's Angul",
+    "url": "https://www.thehindu.com/news/national/nia-arrests-key-accused-in-manipur-ethnic-violence-from-odishas-angul/article71881455.ece",
+    "date": "2 Jan 2027"
+   }
+  },
+  {
+   "id": "c4",
+   "number": 3,
+   "dir": "down",
+   "row": 2,
+   "col": 6,
+   "answer": "VAISHNAW",
+   "clue": "Which Railway Minister announced 24 new Amrit Bharat train services over the next 12 months?",
+   "topic": "economy",
+   "syllabus": "economy: railways and infrastructure schemes",
+   "why": "Railway schemes and who holds the ministry come up directly. Amrit Bharat is the current flagship service class.",
+   "fact": "Railway Minister Ashwini Vaishnaw said 24 Amrit Bharat trains would be introduced in 2027 at two a month, improving connectivity across West Bengal, Jharkhand, Bihar and Uttar Pradesh.",
+   "question": "Which Railway Minister announced 24 new Amrit Bharat train services over the next 12 months?",
+   "accept": [
+    "VAISHNAW"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "24 Amrit Bharat train services will be introduced in next 12 months: Vaishnaw",
+    "url": "https://www.thehindu.com/news/national/24-amrit-bharat-train-services-will-be-introduced-in-next-12-months-vaishnaw/article71881459.ece",
+    "date": "2 Jan 2027"
+   }
+  },
+  {
+   "id": "c5",
+   "number": 6,
+   "dir": "across",
+   "row": 5,
+   "col": 4,
+   "answer": "KASHMIR",
+   "clue": "Which region's avalanches killed 72 people and led to an inquiry into delayed mitigation work?",
+   "topic": "world",
+   "syllabus": "disaster management: NDMA and State response",
+   "why": "Disaster management, the NDMA and a State's response are asked as governance questions, not as casualty counts.",
+   "fact": "The toll from the avalanches in Gurez and Bandipora reached 72, rescue was halted by darkness and weather, the Air Force evacuated residents, and the Chief Minister ordered an inquiry into the delay in mitigation.",
+   "question": "Which region's avalanches killed 72 people and led to an inquiry into delayed mitigation work?",
+   "accept": [
+    "KASHMIR"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "J&K avalanche updates on January 1, 2027: Death toll rises to 72; J&K CM says inquiry ordered into delay in mitigation works",
+    "url": "https://www.thehindu.com/news/national/jammu-and-kashmir/jammu-kashmir-bandipora-gurez-avalanche-death-toll-rescue-operations-weather-today-live-updates-january-1-2027/article71878842.ece",
+    "date": "2 Jan 2027"
+   }
+  },
+  {
+   "id": "c6",
+   "number": 1,
+   "dir": "across",
+   "row": 0,
+   "col": 0,
+   "answer": "TELANGANA",
+   "clue": "Which State's High Court laid down rules for the use of AI in official administration?",
+   "topic": "politics",
+   "syllabus": "polity: judiciary and the use of AI in administration",
+   "why": "This is the newest kind of polity question: an order written by AI still needs independent application of mind, and the officer who signs owns the consequences.",
+   "fact": "Justice N.V. Shravan Kumar held that an AI cannot digitally sign or issue proceedings for a competent authority without independent application of mind, and set protocols for AI use in official work.",
+   "question": "Which State's High Court laid down rules for the use of AI in official administration?",
+   "accept": [
+    "TELANGANA"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Telangana High Court sets norms for AI usage in administration",
+    "url": "https://www.thehindu.com/news/national/telangana/officer-passing-orders-using-ai-is-responsible-for-legality-consequences-hc/article71881214.ece",
+    "date": "2 Jan 2027"
+   }
+  },
+  {
+   "id": "c7",
+   "number": 2,
+   "dir": "down",
+   "row": 0,
+   "col": 2,
+   "answer": "LOKAYUKTA",
+   "clue": "Which statutory anti-corruption body issued a show-cause notice to a former Bengaluru corporation commissioner?",
+   "topic": "politics",
+   "syllabus": "polity: State Lokayukta and statutory bodies",
+   "why": "The Lokayukta is a State-level ombudsman under a State Act. Which body does what is a common confusion, and Prelims tests exactly that.",
+   "fact": "The Karnataka Lokayukta issued a show-cause notice to M.S.N. Babu, former Joint Commissioner of the Greater Bengaluru Authority's West Corporation, over obstructing an investigation and unsubstantiated claims against Lokayukta B.S. Patil.",
+   "question": "Which statutory anti-corruption body issued a show-cause notice to a former Bengaluru corporation commissioner?",
+   "accept": [
+    "LOKAYUKTA"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "The Hindu",
+    "headline": "Karnataka Lokayukta issues notice to former Bengaluru West City Corporation Joint Commissioner",
+    "url": "https://www.thehindu.com/news/cities/bangalore/lokayukta-issues-notice-to-former-west-corporation-joint-commissioner/article71881425.ece",
+    "date": "1 Jan 2027"
+   }
+  },
+  {
+   "id": "c8",
+   "number": 5,
+   "dir": "across",
+   "row": 3,
+   "col": 2,
+   "answer": "ARUNACHAL",
+   "clue": "Which State's fisheries department fund scam led the ED to attach assets worth nearly Rs 37 crore?",
+   "topic": "current_affairs",
+   "syllabus": "governance: Enforcement Directorate and proceeds of crime",
+   "why": "Central probe agencies and their powers are asked often. The ED attaches proceeds of crime; it does not try the case itself.",
+   "fact": "The Enforcement Directorate provisionally attached properties worth Rs 36.98 crore in its probe of an alleged Rs 183.13 crore misappropriation of funds in Arunachal Pradesh's fisheries department.",
+   "question": "Which State's fisheries department fund scam led the ED to attach assets worth nearly Rs 37 crore?",
+   "accept": [
+    "ARUNACHAL"
+   ],
+   "easy": false,
+   "source": {
+    "outlet": "Hindustan Times",
+    "headline": "Arunachal: ED attaches nearly Rs 37-cr assets in fisheries department fund scam",
+    "url": "https://www.hindustantimes.com/india-news/arunachal-ed-attaches-nearly-rs-37-cr-assets-in-fisheries-department-fund-scam-101798863184910.html",
+    "date": "2 Jan 2027"
+   }
+  }
+ ],
+ "status": "approved",
+ "approval": {
+  "by": "SANKALP faculty",
+  "hash": "c6b8f3e0",
+  "at": "2027-01-02"
+ },
+ "review": {
+  "clueRule": true,
+  "failed": [],
+  "checker": [],
+  "kept": 8
+ }
+}
